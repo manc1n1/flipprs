@@ -1,0 +1,52 @@
+.container {
+  --fab-size: 3.5rem;
+  position: absolute;
+  bottom: calc(1rem + env(safe-area-inset-bottom));
+  right: max(var(--gutter), env(safe-area-inset-right));
+  z-index: 4;
+}
+
+.fab,
+.actionButton {
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  color: var(--highlight);
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+  border-radius: 50%;
+}
+
+.fab {
+  width: var(--fab-size);
+  height: var(--fab-size);
+}
+
+.fab > span {
+  display: flex;
+}
+
+.fabOpen {
+  color: var(--red-dark);
+}
+
+.actionButton {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: var(--control-size);
+  height: var(--control-size);
+}
+
+@media (min-width: 48rem) {
+  .container {
+    --fab-size: 3.75rem;
+    right: max(5.5vw, env(safe-area-inset-right));
+  }
+}
+
+@media (prefers-color-scheme: light) {
+  .fabOpen {
+    color: var(--red-light);
+  }
+}

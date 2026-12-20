@@ -1,0 +1,126 @@
+.tableContainer {
+  width: 100%;
+  min-width: 0;
+  margin-bottom: clamp(2rem, 8vw, 5rem);
+}
+
+.scrollWrapper {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  overflow-anchor: none;
+  scrollbar-width: thin;
+  border: 1px solid var(--highlight);
+  border-radius: 1rem;
+}
+
+/* Reserve space below the scrolling list for the favourites menu. */
+.favTableContainer {
+  --menu-space: calc(6rem + env(safe-area-inset-bottom));
+  width: min(100%, 92rem);
+  align-self: flex-start;
+  padding-inline: var(--gutter);
+  margin-block: var(--gutter) var(--menu-space);
+}
+
+.favTableContainer .scrollWrapper {
+  max-height: max(
+    8rem,
+    var(--viewport-height) - var(--header-height) - var(--gutter) -
+      var(--menu-space)
+  );
+  overflow-y: auto;
+}
+
+.table {
+  border-spacing: 0;
+  width: max-content;
+  min-width: 100%;
+}
+
+.th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 0.875rem 0.5rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--highlight);
+}
+
+.th:first-child,
+.td:first-child {
+  position: sticky;
+  left: 0;
+  background: var(--surface);
+  box-shadow: 1px 0 0 var(--highlight);
+}
+
+.th:first-child {
+  z-index: 3;
+}
+
+.td:first-child {
+  z-index: 1;
+}
+
+.label {
+  display: flex;
+  font-family: runescape-bold;
+  align-items: center;
+  user-select: none;
+}
+
+.sortIcon {
+  width: 16px;
+  height: 16px;
+}
+
+.tableBodyRow:nth-child(even) {
+  background: var(--surface);
+}
+
+.td {
+  padding: 0;
+  text-align: center;
+}
+
+.cellInner {
+  display: flex;
+  align-items: center;
+  min-height: var(--control-size);
+  padding: 0.25rem 0.5rem;
+}
+
+.left {
+  justify-content: flex-start;
+  text-align: left;
+}
+
+.center {
+  justify-content: center;
+  text-align: center;
+}
+
+.right {
+  justify-content: flex-end;
+  text-align: right;
+}
+
+@media (min-width: 48rem) {
+  .th {
+    padding: 1rem 0.75rem;
+  }
+
+  .cellInner {
+    padding: 0.375rem 0.75rem;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .favTableContainer .label {
+    cursor: pointer;
+  }
+
+  .tableBodyRow:hover {
+    background: var(--surface);
+  }
+}

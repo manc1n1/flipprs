@@ -1,0 +1,118 @@
+.footer {
+  width: min(100%, var(--page-width));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--surface);
+  border-radius: 1rem 1rem 0 0;
+}
+
+.container,
+.content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+}
+
+.container {
+  padding-block: 1rem;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-size);
+  gap: 0.75rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.logo {
+  display: flex;
+  image-rendering: pixelated;
+}
+
+.disclaimer {
+  max-width: 37.5rem;
+  margin: 0;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.disclaimer a {
+  color: var(--highlight);
+}
+
+.disclaimer a:hover,
+.link:hover {
+  opacity: 0.8;
+}
+
+.linksGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
+  gap: clamp(0.5rem, 3vw, 1rem);
+}
+
+.sectionTitle {
+  font-family: runescape-bold;
+  margin: 0;
+}
+
+.linkList {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  gap: 0.5rem;
+  list-style: none;
+  text-wrap: nowrap;
+}
+
+.link {
+  display: inline-flex;
+  gap: 0.25rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.link svg {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+}
+
+.divider {
+  height: 1px;
+  background: linear-gradient(
+    to right,
+    transparent,
+    var(--highlight),
+    transparent
+  );
+}
+
+.bottom {
+  display: flex;
+  justify-content: center;
+  padding-block: 0.5rem;
+}
+
+@media (min-width: 20rem) {
+  .linksGrid {
+    grid-template-columns: 1.35fr 1fr 0.8fr;
+  }
+}
+
+@media (min-width: 48rem) {
+  .content,
+  .container {
+    gap: 2rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .content {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: 4rem;
+  }
+}

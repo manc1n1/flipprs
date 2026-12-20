@@ -1,0 +1,85 @@
+.skeleton {
+  --panel-padding: clamp(0.75rem, 3vw, 1rem);
+  --metrics-height: 9.5rem;
+  --price-height: calc(1.75rem + clamp(1.5625rem, 6.25vw, 1.875rem));
+
+  height: calc(
+    2 * var(--panel-padding) + var(--metrics-height) + 1rem +
+      var(--price-height)
+  );
+  margin-block: 1rem;
+}
+
+.container,
+.details,
+.subdetails {
+  display: grid;
+  gap: 1rem var(--gutter);
+}
+
+.container {
+  grid-template-columns: minmax(0, 1fr);
+  padding: clamp(0.75rem, 3vw, 1rem);
+  margin-block: 1rem;
+  background-color: var(--surface);
+  border-radius: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.details {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+}
+
+.title {
+  opacity: 0.8;
+}
+
+.priceInfo {
+  display: flex;
+  flex-direction: column;
+}
+
+.price {
+  display: flex;
+  font-family: runescape-bold;
+  font-size: clamp(1.25rem, 5vw, 1.5rem);
+  line-height: 1.25;
+}
+
+.timestamp {
+  font-family: runescape-small;
+  font-size: 1rem;
+  opacity: 0.8;
+}
+
+.subdetails {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  line-height: 1.25;
+}
+
+.span {
+  display: flex;
+}
+
+@media (max-width: 22rem) {
+  .skeleton {
+    height: calc(
+      2 * var(--panel-padding) + var(--metrics-height) + 2 *
+        (1rem + var(--price-height))
+    );
+  }
+}
+
+@media (min-width: 48rem) {
+  .skeleton {
+    height: calc(2 * var(--panel-padding) + var(--metrics-height));
+  }
+
+  .container {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  }
+
+  .details {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

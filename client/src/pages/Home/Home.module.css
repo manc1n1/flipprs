@@ -1,0 +1,18 @@
+.homeContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  gap: clamp(1.25rem, 5vw, 2rem);
+  padding-block: clamp(1.5rem, 6vw, 2rem);
+}
+
+.marqueeContainer,
+.autocompleteContainer {
+  width: min(var(--search-width), 100% - 2 * var(--gutter));
+}
+
+.marqueeImg {
+  height: clamp(2.5rem, 10vw, 3.125rem);
+  padding-inline: clamp(0.625rem, 3vw, 1rem);
+}

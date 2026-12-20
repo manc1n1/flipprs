@@ -1,0 +1,164 @@
+.container {
+  padding: 1rem 0;
+}
+
+.title {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: runescape-small;
+  text-transform: uppercase;
+  letter-spacing: 0.05rem;
+  margin-bottom: 0.75rem;
+  gap: 4px;
+}
+
+.volumeTooltipText {
+  transform: translateY(1px);
+}
+
+.volumeTooltip {
+  position: absolute;
+  opacity: 0;
+  bottom: calc(100% + 0.5rem);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+  width: min(100%, 15rem);
+  padding: 0.65rem 0.75rem;
+  font-size: 0.9rem;
+  line-height: 1.05;
+  color: var(--text-dark);
+  background: color-mix(in srgb, var(--accent-dark) 50%, transparent);
+  border: 1px solid rgb(255 255 255 / 0.08);
+  border-radius: 0.5rem;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  pointer-events: none;
+}
+
+.barRow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(0.5rem, 2vw, 1rem);
+}
+
+.buyPercent,
+.buyBar,
+.sellBar,
+.sellPercent {
+  transition: opacity 0.15s ease;
+}
+
+.dimmed {
+  opacity: 0.35;
+}
+
+.volumeTooltip {
+  font-family: runescape-bold;
+  opacity: 1;
+  width: max-content;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.bar {
+  position: relative;
+  display: flex;
+  height: 0.5rem;
+}
+
+.buyBar {
+  background: var(--green-dark);
+  border-radius: 1rem 0 0 1rem;
+}
+
+.sellBar {
+  background: var(--red-dark);
+  border-radius: 0 1rem 1rem 0;
+}
+
+.marker {
+  position: absolute;
+  top: -0.35rem;
+  bottom: -0.35rem;
+  width: 2.5px;
+  background: var(--text-dark);
+  transform: translateX(-50%);
+  border-radius: 1rem;
+}
+
+.buyPercent,
+.buyVol {
+  color: var(--green-dark);
+}
+
+.sellPercent,
+.sellVol {
+  color: var(--red-dark);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  overflow-wrap: anywhere;
+  text-align: center;
+  letter-spacing: 0.05rem;
+  margin-top: 1rem;
+}
+
+.stats > div:first-child {
+  text-align: left;
+}
+
+.stats > div:last-child {
+  text-align: right;
+}
+
+.label {
+  font-family: runescape-small;
+  text-transform: uppercase;
+  margin-bottom: 0.25rem;
+}
+
+.ratio {
+  display: flex;
+  justify-content: center;
+  gap: 0.1rem;
+}
+
+.bold {
+  font-family: runescape-bold;
+}
+
+@media (prefers-color-scheme: light) {
+  .volumeTooltip {
+    color: var(--text-light);
+    background: color-mix(in srgb, var(--accent-light) 50%, transparent);
+    border: 1px solid rgb(255 255 255 / 0.5);
+  }
+
+  .buyBar {
+    background: var(--green-light);
+  }
+
+  .sellBar {
+    background: var(--red-light);
+  }
+
+  .marker {
+    background: var(--text-light);
+  }
+
+  .buyPercent,
+  .buyVol {
+    color: var(--green-light);
+  }
+
+  .sellPercent,
+  .sellVol {
+    color: var(--red-light);
+  }
+}

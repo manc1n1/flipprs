@@ -1,0 +1,10 @@
+.layoutContainer {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  min-height: calc(var(--viewport-height) - var(--header-height));
+}
+
+.layoutContainer > * {
+  min-width: 0;
+}

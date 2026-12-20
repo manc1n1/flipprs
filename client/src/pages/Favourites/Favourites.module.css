@@ -1,0 +1,84 @@
+.noFavouritesContainer {
+  display: flex;
+  align-items: center;
+}
+
+.noFavouritesIcon {
+  color: var(--red-dark);
+}
+
+.motionButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-size);
+  min-height: var(--control-size);
+  padding: 0;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.motionButton img {
+  max-width: 100%;
+  max-height: var(--control-size);
+  object-fit: contain;
+}
+
+.importButton:hover {
+  color: var(--green-dark);
+}
+
+.exportButton:hover {
+  color: var(--orange-dark);
+}
+
+.trashButton:hover {
+  color: var(--red-dark);
+}
+
+.itemLink {
+  display: flex;
+  align-items: center;
+  min-height: var(--control-size);
+  max-width: clamp(7.5rem, 36vw, 16rem);
+  overflow-wrap: anywhere;
+  color: inherit;
+}
+
+.itemLink:hover {
+  opacity: 0.8;
+}
+
+.price {
+  font-family: runescape-bold;
+}
+
+.favoriteFill {
+  color: var(--red-dark);
+  fill: var(--red-dark);
+}
+
+@media (prefers-color-scheme: light) {
+  .noFavouritesIcon {
+    color: var(--red-light);
+  }
+
+  .importButton:hover {
+    color: var(--green-light);
+  }
+
+  .exportButton:hover {
+    color: var(--orange-light);
+  }
+
+  .trashButton:hover {
+    color: var(--red-light);
+  }
+
+  .favoriteFill {
+    color: var(--red-light);
+    fill: var(--red-light);
+  }
+}

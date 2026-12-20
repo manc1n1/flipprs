@@ -1,0 +1,133 @@
+@font-face {
+  font-family: runescape;
+  src: url('assets/fonts/runescape.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: runescape-small;
+  src: url('assets/fonts/runescape_small.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: runescape-bold;
+  src: url('assets/fonts/runescape_bold.ttf') format('truetype');
+}
+
+:root {
+  --viewport-height: 100vh;
+  --header-height: 4rem;
+  --gutter: clamp(0.75rem, 3.5vw, 1.5rem);
+  --page-width: 71.75rem;
+  --search-width: 31.25rem;
+  --control-size: 2.75rem;
+
+  --bg-dark: #1e1e2e;
+  --bg-light: #eff1f5;
+
+  --accent-dark: #181825;
+  --accent-light: #e6e9ef;
+
+  --text-dark: #cdd6f4;
+  --text-light: #4c4f69;
+
+  --red-dark: #f38ba8;
+  --orange-dark: #fab387;
+  --yellow-dark: #f9e2af;
+  --green-dark: #a6e3a1;
+  --blue-dark: #89b4fa;
+  --purple-dark: #cba6f7;
+
+  --red-light: #d20f39;
+  --orange-light: #fe640b;
+  --yellow-light: #df8e1d;
+  --green-light: #40a02b;
+  --blue-light: #1e66f5;
+  --purple-light: #8839ef;
+
+  font-family: runescape, Avenir, Helvetica, Arial, sans-serif;
+  font-weight: 400;
+
+  color-scheme: light dark;
+  --page-bg: var(--bg-dark);
+  --surface: var(--accent-dark);
+  --highlight: var(--purple-dark);
+  color: var(--text-dark);
+  background-color: var(--page-bg);
+
+  scrollbar-width: none;
+  scrollbar-color: var(--text-dark) transparent;
+
+  --spinner-rgb: 243, 139, 168;
+
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  .toast {
+    font-family: runescape-bold;
+  }
+
+  .toast svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  [data-sonner-toaster][data-y-position='top'] {
+    top: calc(var(--header-height) + 0.75rem);
+
+    [data-sonner-toast][data-mounted='false'],
+    [data-sonner-toast][data-removed='true'][data-swipe-out='false'] {
+      --y: translateY(-10px);
+    }
+  }
+
+  #tv-attr-logo {
+    display: none !important;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+body::after {
+  content: '';
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  right: 0;
+  height: 5px;
+  background-color: transparent;
+  z-index: 999999; /* Keep higher than any scrolling content or fixed footers */
+  pointer-events: none;
+}
+
+@supports (height: 100dvh) {
+  :root {
+    --viewport-height: 100dvh;
+  }
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --header-height: 4.5rem;
+  }
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --page-bg: var(--bg-light);
+    --surface: var(--accent-light);
+    --highlight: var(--yellow-light);
+    color: var(--text-light);
+
+    scrollbar-color: var(--text-light) transparent;
+
+    --spinner-rgb: 210, 15, 57;
+  }
+}

@@ -1,0 +1,238 @@
+import styles from './ItemHeader.module.css';
+
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
+import { motion } from 'framer-motion';
+import {
+  Copy,
+  CopyCheck,
+  Equal,
+  Heart,
+  TrendingDown,
+  TrendingUp,
+} from 'lucide-react';
+
+import { ReactComponent as OSRSWikiLogo } from '@/assets/images/osrswiki.svg';
+import { ReactComponent as OSRS } from '@/assets/images/osrs.svg';
+
+import { Skeleton } from '@/components/Skeleton';
+import WikiImage from '@/components/WikiImage';
+import { LastUpdateTime } from '@/components/ItemMetrics/LastUpdateTime';
+import { PriceChange } from '@/components/ItemMetrics/PriceChange';
+import { Chip } from '@/components/Chip';
+
+import { useFavourites } from '@/hooks/useFavourites';
+import { useCopyToClipboard } from '@/hooks/useCopyToClipboard';
+
+import type { TItem, TPriceChangeSummary } from '@/types/item';
+import type { TTIME_RANGE_KEY } from '@/types/chart';
+
+const formatSignedPrice = (value: number) =>
+  value.toLocaleString(undefined, { signDisplay: 'always' });
+
+const ItemHeader = memo(function ItemHeader({
+  item,
+  range,
+  currentPrice,
+  latestTrade,
+  priceChangeSummary,
+  loadingChange,
+}: {
+  item: TItem;
+  range: TTIME_RANGE_KEY;
+  currentPrice: number;
+  latestTrade: number;
+  priceChangeSummary: TPriceChangeSummary | null;
+  loadingChange: boolean;
+}) {
+  const { isFavourite, toggleFavourite } = useFavourites();
+  const { copy } = useCopyToClipboard();
+  const [copied, setCopied] = useState(false);
+  const copyTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const headerRef = useRef<HTMLDivElement>(null);
+  const expandedHeight = useRef(0);
+  const [isScrolled, setIsScrolled] = useState(false);
+  const timestampRef = useRef<HTMLSpanElement>(null);
+  const scrollThreshold = useRef(0);
+
+  useEffect(() => {
+    const header = headerRef.current;
+    const timestamp = timestampRef.current;
+
+    if (!header || !timestamp) return;
+
+    const mobile = window.matchMedia('(max-width: 47.999rem)');
+
+    const handleScroll = () => {
+      setIsScrolled(mobile.matches && window.scrollY > scrollThreshold.current);
+    };
+
+    const measureHeader = () => {
+      if (!header.hasAttribute('data-scrolled')) {
+        expandedHeight.current = header.offsetHeight;
+
+        header.style.setProperty(
+          '--expanded-height',
+          `${expandedHeight.current}px`,
+        );
+
+        scrollThreshold.current =
+          timestamp.getBoundingClientRect().bottom -
+          header.getBoundingClientRect().top;
+      }
+
+      handleScroll();
+    };
+
+    const observer = new ResizeObserver(measureHeader);
+
+    measureHeader();
+    observer.observe(header);
+    observer.observe(timestamp);
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    mobile.addEventListener('change', measureHeader);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('scroll', handleScroll);
+      mobile.removeEventListener('change', measureHeader);
+    };
+  }, []);
+
+  const handleFavourite = useCallback(() => {
+    toggleFavourite(item.id);
+  }, [item.id, toggleFavourite]);
+
+  const handleCopy = useCallback(() => {
+    copy(window.location.href);
+
+    setCopied(true);
+
+    if (copyTimeoutRef.current) {
+      clearTimeout(copyTimeoutRef.current);
+    }
+    copyTimeoutRef.current = setTimeout(() => {
+      setCopied(false);
+      copyTimeoutRef.current = null;
+    }, 2000);
+  }, [copy]);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimeoutRef.current) {
+        clearTimeout(copyTimeoutRef.current);
+      }
+    };
+  }, []);
+
+  return (
+    <div
+      ref={headerRef}
+      className={styles.container}
+      data-scrolled={isScrolled || undefined}
+    >
+      <div className={styles.item}>
+        <WikiImage
+          icon={item.icon}
+          alt={item.name}
+        />
+        <span>{item.name}</span>
+        <motion.button
+          type='button'
+          aria-label='Add favourite'
+          onClick={handleFavourite}
+          className={styles.favouriteMotionButton}
+          whileTap={{ scale: 0.95 }}
+        >
+          {isFavourite(item.id) ? (
+            <Heart className={styles.favoriteFill} />
+          ) : (
+            <Heart />
+          )}
+        </motion.button>
+      </div>
+      <div className={styles.summary}>
+        <div className={styles.currentPrice}>
+          <PriceChange value={currentPrice} />
+        </div>
+        {loadingChange && (
+          <div className={styles.priceChangeInfoRow}>
+            <Skeleton width='10rem' />
+          </div>
+        )}
+        {!loadingChange && priceChangeSummary && (
+          <div
+            className={`${styles.priceChangeInfoRow} ${
+              priceChangeSummary.valueChange > 0
+                ? styles.positive
+                : priceChangeSummary.valueChange < 0
+                  ? styles.negative
+                  : ''
+            }`}
+          >
+            <div className={styles.priceChange}>
+              <PriceChange
+                value={priceChangeSummary.valueChange}
+                formatter={formatSignedPrice}
+              />
+            </div>
+            <Chip value={priceChangeSummary.percentChange} />
+            <div className={styles.trendIcon}>
+              {priceChangeSummary.valueChange > 0 ? (
+                <TrendingUp />
+              ) : priceChangeSummary.valueChange < 0 ? (
+                <TrendingDown />
+              ) : (
+                <Equal />
+              )}
+            </div>
+            <div className={styles.range}>{range}</div>
+          </div>
+        )}
+      </div>
+      <span
+        ref={timestampRef}
+        className={styles.timestamp}
+      >
+        {latestTrade && <>Last traded&nbsp;</>}
+        <LastUpdateTime timestamp={latestTrade} />
+      </span>
+      <div className={styles.subheader}>
+        <span className={styles.itemId}>Item ID: {item.id}</span>
+        <div className={styles.links}>
+          <motion.a
+            href={`https://oldschool.runescape.wiki/w/Special:Lookup?type=item&id=${item.id}`}
+            target='_blank'
+            rel='noreferrer noopener'
+            aria-label='To wiki'
+            className={styles.motionButton}
+            whileTap={{ scale: 0.95 }}
+          >
+            <OSRSWikiLogo className={styles.wikiIcon} />
+          </motion.a>
+          <motion.a
+            href={`https://secure.runescape.com/m=itemdb_oldschool/viewitem?obj=${item.id}`}
+            target='_blank'
+            rel='noreferrer noopener'
+            aria-label='To official grand exchange'
+            className={styles.motionButton}
+            whileTap={{ scale: 0.95 }}
+          >
+            <OSRS className={styles.osrsIcon} />
+          </motion.a>
+          <motion.button
+            type='button'
+            aria-label='Copy to clipboard'
+            onClick={handleCopy}
+            className={styles.motionButton}
+            whileTap={{ scale: 0.95 }}
+          >
+            {copied ? <CopyCheck /> : <Copy />}
+          </motion.button>
+        </div>
+      </div>
+    </div>
+  );
+});
+
+export default ItemHeader;
