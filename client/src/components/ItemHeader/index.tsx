@@ -1,6 +1,13 @@
 import styles from './ItemHeader.module.css';
 
-import { memo, useCallback, useEffect, useRef, useState } from 'react';
+import {
+  memo,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import { motion } from 'framer-motion';
 import {
   Copy,
@@ -53,6 +60,7 @@ const ItemHeader = memo(function ItemHeader({
   const [isScrolled, setIsScrolled] = useState(false);
   const timestampRef = useRef<HTMLSpanElement>(null);
   const scrollThreshold = useRef(0);
+  const summaryRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const header = headerRef.current;
@@ -98,6 +106,37 @@ const ItemHeader = memo(function ItemHeader({
       mobile.removeEventListener('change', measureHeader);
     };
   }, []);
+
+  // In the compact header, shrink the price row until it fits its column.
+  useLayoutEffect(() => {
+    const summary = summaryRef.current;
+
+    if (!summary) return;
+
+    if (!isScrolled) {
+      summary.style.removeProperty('--fit-scale');
+      return;
+    }
+
+    const fit = () => {
+      const { clientWidth, scrollWidth } = summary;
+      const scale =
+        scrollWidth > 0 ? Math.min(1, clientWidth / scrollWidth) : 1;
+
+      summary.style.setProperty('--fit-scale', String(scale));
+    };
+
+    const observer = new ResizeObserver(fit);
+
+    observer.observe(summary);
+    summary
+      .querySelectorAll(':scope > *, :scope > * > *')
+      .forEach((child) => observer.observe(child));
+
+    fit();
+
+    return () => observer.disconnect();
+  }, [isScrolled, loadingChange, priceChangeSummary, range]);
 
   const handleFavourite = useCallback(() => {
     toggleFavourite(item.id);
@@ -157,7 +196,10 @@ const ItemHeader = memo(function ItemHeader({
           )}
         </motion.button>
       </div>
-      <div className={styles.summary}>
+      <div
+        ref={summaryRef}
+        className={styles.summary}
+      >
         <div className={styles.currentPrice}>
           <PriceChange value={currentPrice} />
         </div>
