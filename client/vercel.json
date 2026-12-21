@@ -3,6 +3,17 @@
     {
       "source": "/(.*)",
       "destination": "/"
+    },
+    {
+      "source": "/item/:itemId",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(Discordbot|Twitterbot|facebookexternalhit|Facebot|Slackbot|Slack-ImgProxy|TelegramBot|WhatsApp|LinkedInBot|SkypeUriPreview|redditbot|Embedly|Pinterest|Applebot|Mastodon|Bluesky|Iframely|vkShare|Signal|Snapchat|KakaoTalk).*"
+        }
+      ],
+      "destination": "https://api.flipp.rs/share/item/:itemId"
     }
   ]
 }

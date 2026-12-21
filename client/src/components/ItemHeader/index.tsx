@@ -104,7 +104,13 @@ const ItemHeader = memo(function ItemHeader({
   }, [item.id, toggleFavourite]);
 
   const handleCopy = useCallback(() => {
-    copy(window.location.href);
+    const theme = window.matchMedia('(prefers-color-scheme: light)').matches
+      ? 'light'
+      : 'dark';
+
+    copy(
+      `${window.location.origin}/item/${item.id}?range=${encodeURIComponent(range)}&theme=${theme}`,
+    );
 
     setCopied(true);
 
@@ -115,7 +121,7 @@ const ItemHeader = memo(function ItemHeader({
       setCopied(false);
       copyTimeoutRef.current = null;
     }, 2000);
-  }, [copy]);
+  }, [copy, item.id, range]);
 
   useEffect(() => {
     return () => {
