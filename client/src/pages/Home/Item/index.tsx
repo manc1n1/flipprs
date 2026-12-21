@@ -1,6 +1,7 @@
 import styles from './Item.module.css';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { AreaData, HistogramData, UTCTimestamp } from 'lightweight-charts';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { TrendingUp, TrendingUpDown } from 'lucide-react';
@@ -26,7 +27,13 @@ import { buildIconUrl } from '@/utils/buildIconUrl';
 import type { TAChart, TTIME_RANGE_KEY } from '@/types/chart';
 import type { TItem, TPriceChangeSummary } from '@/types/item';
 
-import { RANGE_TO_SECONDS, RANGE_TO_STEP } from '@/constants';
+import { RANGE_TO_SECONDS, RANGE_TO_STEP, TIME_RANGE_ORDER } from '@/constants';
+
+function parseRange(value: string | null): TTIME_RANGE_KEY | null {
+  const upper = value?.toUpperCase();
+
+  return TIME_RANGE_ORDER.find((key) => key === upper) ?? null;
+}
 
 function getMostRecentItemTrade(item: TItem): {
   price: number;
@@ -78,7 +85,23 @@ function getPriceChangeSummary(
 const Item = ({ itemId }: { itemId: number }) => {
   const { item, loading } = useItemDetailQuery(itemId);
   const reduceMotion = useReducedMotion();
-  const [range, setRange] = useState<TTIME_RANGE_KEY>('1D');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [range, setRange] = useState<TTIME_RANGE_KEY>(
+    () => parseRange(searchParams.get('range')) ?? '1D',
+  );
+  const urlRange = searchParams.get('range');
+
+  useEffect(() => {
+    if (urlRange === range) return;
+
+    setSearchParams(
+      (params) => {
+        params.set('range', range);
+        return params;
+      },
+      { replace: true },
+    );
+  }, [range, urlRange, setSearchParams]);
   const [showAdvancedChart, setShowAdvancedChart] = useState(false);
   const timestep = range === 'MAX' ? null : RANGE_TO_STEP[range];
   const {

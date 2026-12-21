@@ -16,3 +16,5 @@ export const VALID_IDS_PREFIX = '/valid-ids';
 export const API_PREFIX = '/api';
 export const API_VERSION = '/v1';
 export const GAME_PREFIX = '/osrs';
+
+export const SHARE_PREFIX = '/share';

@@ -9,6 +9,7 @@
     "db:sync": "tsx src/scripts/sync-all.ts"
   },
   "dependencies": {
+    "@resvg/resvg-js": "^2.6.2",
     "compression": "^1.8.1",
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
