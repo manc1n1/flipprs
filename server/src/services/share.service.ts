@@ -44,6 +44,13 @@ const WIKI_IMAGE_BASE = 'https://oldschool.runescape.wiki/images/';
 
 const FONT_FILE = path.resolve(__dirname, '../../assets/fonts/runescape.ttf');
 const FONT_FAMILY = 'RuneScape';
+const SMALL_FONT_FILE = path.resolve(
+  __dirname,
+  '../../assets/fonts/runescape_small.ttf',
+);
+const SMALL_FONT_FAMILY = 'RuneScape Small';
+const CURRENCY_TEXT = 'GP';
+const CURRENCY_OPACITY = 0.8;
 
 const WIDTH = 1200;
 const HEIGHT = 630;
@@ -175,6 +182,10 @@ export function formatPrice(value: number): string {
   return `${Math.round(value).toLocaleString('en-US')} gp`;
 }
 
+export function formatNumber(value: number): string {
+  return Math.round(value).toLocaleString('en-US');
+}
+
 export function formatSigned(value: number): string {
   return Math.round(value).toLocaleString('en-US', { signDisplay: 'always' });
 }
@@ -273,7 +284,7 @@ function buildChartPaths(
 }
 
 const FONT_OPTIONS = {
-  fontFiles: [FONT_FILE],
+  fontFiles: [FONT_FILE, SMALL_FONT_FILE],
   loadSystemFonts: false,
   defaultFontFamily: FONT_FAMILY,
 };
@@ -288,14 +299,18 @@ type TTextMetrics = {
   width: number;
 };
 
-function measureText(text: string, size: number): TTextMetrics {
-  const key = `${size}:${text}`;
+function measureText(
+  text: string,
+  size: number,
+  family: string = FONT_FAMILY,
+): TTextMetrics {
+  const key = `${family}:${size}:${text}`;
   const cached = measureCache.get(key);
   if (cached) return cached;
 
   const originX = 10;
   const baseline = size * 2;
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size * text.length + 40}" height="${size * 3}"><text x="${originX}" y="${baseline}" font-family="${FONT_FAMILY}" font-size="${size}">${escapeXml(text)}</text></svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size * text.length + 40}" height="${size * 3}"><text x="${originX}" y="${baseline}" font-family="${family}" font-size="${size}">${escapeXml(text)}</text></svg>`;
   const box = new Resvg(svg, { font: FONT_OPTIONS }).innerBBox();
 
   const metrics: TTextMetrics = box
@@ -318,6 +333,23 @@ function measureText(text: string, size: number): TTextMetrics {
   measureCache.set(key, metrics);
 
   return metrics;
+}
+
+function currencyLabel(
+  numberRight: number,
+  numberBaseline: number,
+  numberSize: number,
+  labelSize: number,
+  fill: string,
+  numberFamily: string = FONT_FAMILY,
+): string {
+  const digit = measureText('0', numberSize, numberFamily);
+  const label = measureText(CURRENCY_TEXT, labelSize, SMALL_FONT_FAMILY);
+  const center = numberBaseline + (digit.top + digit.bottom) / 2;
+  const baseline = center - (label.top + label.bottom) / 2;
+  const x = numberRight + labelSize * 0.3 - label.left;
+
+  return `<text x="${x}" y="${baseline}" font-family="${SMALL_FONT_FAMILY}" font-size="${labelSize}" fill="${fill}" fill-opacity="${CURRENCY_OPACITY}">${CURRENCY_TEXT}</text>`;
 }
 
 function fitFontSize(text: string, maxWidth: number, maxSize: number) {
@@ -359,32 +391,48 @@ export async function renderShareImage(
   const ROW_X = 60;
   const ROW_BASELINE = 322;
   const CHANGE_SIZE = 48;
+  const CHANGE_CURRENCY_SIZE = 32;
   const CHIP_SIZE = 40;
   const GAP = 24;
   const CHIP_PAD_X = 16;
   const CHIP_PAD_Y = 12;
 
-  const changeDigit = measureText('0', CHANGE_SIZE);
+  const PRICE_X = 60;
+  const PRICE_BASELINE = 250;
+  const PRICE_SIZE = 104;
+  const PRICE_CURRENCY_SIZE = 56;
+  const priceText = formatNumber(currentPrice);
+  const price = measureText(priceText, PRICE_SIZE);
+
+  const changeDigit = measureText('0', CHANGE_SIZE, SMALL_FONT_FAMILY);
   const rowCenter = ROW_BASELINE + (changeDigit.top + changeDigit.bottom) / 2;
-  const chipDigit = measureText('0', CHIP_SIZE);
+  const chipDigit = measureText('0', CHIP_SIZE, SMALL_FONT_FAMILY);
   const chipBaseline = rowCenter - (chipDigit.top + chipDigit.bottom) / 2;
 
   let row: string;
 
   if (changeText && percentText) {
-    const change = measureText(changeText, CHANGE_SIZE);
-    const percent = measureText(percentText, CHIP_SIZE);
-    const chipX = ROW_X + change.right + GAP;
+    const change = measureText(changeText, CHANGE_SIZE, SMALL_FONT_FAMILY);
+    const changeCurrency = measureText(
+      CURRENCY_TEXT,
+      CHANGE_CURRENCY_SIZE,
+      SMALL_FONT_FAMILY,
+    );
+    const changeRight =
+      ROW_X + change.right + CHANGE_CURRENCY_SIZE * 0.3 + changeCurrency.width;
+    const percent = measureText(percentText, CHIP_SIZE, SMALL_FONT_FAMILY);
+    const chipX = changeRight + GAP;
     const chipWidth = percent.width + CHIP_PAD_X * 2;
     const chipHeight = chipDigit.bottom - chipDigit.top + CHIP_PAD_Y * 2;
     const chipY = rowCenter - chipHeight / 2;
 
-    row = `<text x="${ROW_X}" y="${ROW_BASELINE}" font-family="${FONT_FAMILY}" font-size="${CHANGE_SIZE}" fill="${trendColor}">${escapeXml(changeText)}</text>
+    row = `<text x="${ROW_X}" y="${ROW_BASELINE}" font-family="${SMALL_FONT_FAMILY}" font-size="${CHANGE_SIZE}" fill="${trendColor}">${escapeXml(changeText)}</text>
+  ${currencyLabel(ROW_X + change.right, ROW_BASELINE, CHANGE_SIZE, CHANGE_CURRENCY_SIZE, COLORS.text, SMALL_FONT_FAMILY)}
   <rect x="${chipX}" y="${chipY}" width="${chipWidth}" height="${chipHeight}" rx="11" fill="${trendColor}" fill-opacity="0.1" stroke="${trendColor}" stroke-opacity="0.5" stroke-width="2"/>
-  <text x="${chipX + CHIP_PAD_X - percent.left}" y="${chipBaseline}" font-family="${FONT_FAMILY}" font-size="${CHIP_SIZE}" fill="${trendColor}">${escapeXml(percentText)}</text>
-  <text x="${chipX + chipWidth + GAP}" y="${chipBaseline}" font-family="${FONT_FAMILY}" font-size="${CHIP_SIZE}" fill="${COLORS.text}" fill-opacity="0.6">${rangeText}</text>`;
+  <text x="${chipX + CHIP_PAD_X - percent.left}" y="${chipBaseline}" font-family="${SMALL_FONT_FAMILY}" font-size="${CHIP_SIZE}" fill="${trendColor}">${escapeXml(percentText)}</text>
+  <text x="${chipX + chipWidth + GAP}" y="${chipBaseline}" font-family="${SMALL_FONT_FAMILY}" font-size="${CHIP_SIZE}" fill="${COLORS.text}" fill-opacity="0.6">${rangeText}</text>`;
   } else {
-    row = `<text x="${ROW_X}" y="${chipBaseline}" font-family="${FONT_FAMILY}" font-size="${CHIP_SIZE}" fill="${COLORS.text}" fill-opacity="0.6">${rangeText}</text>`;
+    row = `<text x="${ROW_X}" y="${chipBaseline}" font-family="${SMALL_FONT_FAMILY}" font-size="${CHIP_SIZE}" fill="${COLORS.text}" fill-opacity="0.6">${rangeText}</text>`;
   }
 
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}">
@@ -402,7 +450,8 @@ export async function renderShareImage(
   }
   <text x="${nameX}" y="${96 + nameSize * 0.35}" font-family="${FONT_FAMILY}" font-size="${nameSize}" fill="${COLORS.text}">${name}</text>
   <text x="${WIDTH - 60}" y="80" text-anchor="end" font-family="${FONT_FAMILY}" font-size="40" fill="${COLORS.text}">flipp.rs</text>
-  <text x="60" y="250" font-family="${FONT_FAMILY}" font-size="104" fill="${COLORS.text}">${escapeXml(formatPrice(currentPrice))}</text>
+  <text x="${PRICE_X}" y="${PRICE_BASELINE}" font-family="${FONT_FAMILY}" font-size="${PRICE_SIZE}" fill="${COLORS.text}">${escapeXml(priceText)}</text>
+  ${currencyLabel(PRICE_X + price.right, PRICE_BASELINE, PRICE_SIZE, PRICE_CURRENCY_SIZE, COLORS.text)}
   ${row}
   ${
     chart
