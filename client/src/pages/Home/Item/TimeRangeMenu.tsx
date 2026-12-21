@@ -1,6 +1,7 @@
 import styles from './Item.module.css';
 
 import {
+  useEffect,
   useId,
   useLayoutEffect,
   useRef,
@@ -42,9 +43,11 @@ function clampPosition(value: number) {
 export default function TimeRangeMenu({ range, loading, onChange }: Props) {
   const name = useId();
   const reduced = useReducedMotion();
+  const container = useRef<HTMLDivElement>(null);
+  const pointer = useRef<Gesture | null>(null);
   const selected = TIME_RANGE_ORDER.indexOf(range);
+  const [preview, setPreview] = useState<number | null>(null);
   const position = useMotionValue(selected);
-  // Only the glass trails the pointer. Hit testing stays tied to position.
   const tail = useSpring(position, {
     stiffness: 310,
     damping: 21,
@@ -54,18 +57,14 @@ export default function TimeRangeMenu({ range, loading, onChange }: Props) {
   const transform = useTransform(() => {
     const head = position.get();
     const lag = reduced ? 0 : head - tail.get();
-    // Limit long flicks and keep the trailing edge inside the end cells.
     const back = clampPosition(head - Math.tanh(lag * 1.25) * 0.95);
     const stretch = Math.abs(head - back);
     const center = (head + back) / 2;
-    // Keep the glass taller than the track even at full stretch.
     const raised = reduced ? 0 : lift.get();
     const width = 1 + stretch + raised * 0.22;
     const height = 1 + raised * 0.53 - stretch * (0.22 - raised * 0.12);
     return `translateX(${center * 100}%) scale(${width}, ${height})`;
   });
-  const pointer = useRef<Gesture | null>(null);
-  const [preview, setPreview] = useState<number | null>(null);
 
   useLayoutEffect(() => {
     if (preview !== null || position.get() === selected) return;
@@ -83,6 +82,16 @@ export default function TimeRangeMenu({ range, loading, onChange }: Props) {
     return () => animation.stop();
   }, [position, selected, preview, reduced]);
 
+  useEffect(() => {
+    const element = container.current;
+    if (!element) return;
+    function block(event: TouchEvent) {
+      if (pointer.current?.sliding && event.cancelable) event.preventDefault();
+    }
+    element.addEventListener('touchmove', block, { passive: false });
+    return () => element.removeEventListener('touchmove', block);
+  }, []);
+
   function start(event: PointerEvent<HTMLDivElement>) {
     if (loading || !event.isPrimary || event.button !== 0 || pointer.current)
       return;
@@ -99,7 +108,6 @@ export default function TimeRangeMenu({ range, loading, onChange }: Props) {
     pointer.current = {
       id: event.pointerId,
       startX: event.clientX,
-      // Preserve the grab point, even if the glass is still settling.
       startPosition: Math.abs(pressed - glass) <= 0.5 ? glass : tapIndex,
       step,
       tapIndex,
@@ -139,7 +147,6 @@ export default function TimeRangeMenu({ range, loading, onChange }: Props) {
       if (event.clientY < bounds.top || event.clientY > bounds.bottom) return;
     }
 
-    // A captured pointer can finish outside the bar while the lens stays on it.
     const index = drag.sliding ? Math.round(position.get()) : drag.tapIndex;
     const input = event.currentTarget.querySelectorAll('input')[index];
     input.focus({ preventScroll: true });
@@ -148,6 +155,7 @@ export default function TimeRangeMenu({ range, loading, onChange }: Props) {
 
   return (
     <div
+      ref={container}
       role='radiogroup'
       aria-label='Chart time range'
       aria-busy={loading}
