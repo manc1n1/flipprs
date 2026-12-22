@@ -46,9 +46,37 @@
   display: none;
 }
 
+.shortcut {
+  display: none;
+  padding: 0.125rem 0.375rem;
+  border: 1px solid currentColor;
+  border-radius: 0.375rem;
+  color: inherit;
+  font: inherit;
+  font-size: 0.8rem;
+  line-height: 1;
+}
+
+.shortcutIcon {
+  width: 0.74em;
+  height: 0.74em;
+  stroke-width: 2.25;
+  translate: 0 -0.06em;
+}
+
 @container (min-width: 13rem) {
   .count {
     display: inline;
+  }
+}
+
+@container (min-width: 20rem) {
+  @media (hover: hover) and (pointer: fine) {
+    .searchField:not(:focus-within) .shortcut {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 0.2em;
+    }
   }
 }
 

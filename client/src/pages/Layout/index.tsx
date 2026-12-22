@@ -6,18 +6,21 @@ import { Outlet } from 'react-router-dom';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 
+import { isSearchShortcut } from '@/utils/shortcuts';
+
 const Layout = () => {
   useEffect(() => {
     const listener = (e: KeyboardEvent) => {
-      const isMod = e.ctrlKey || e.metaKey;
+      if (e.defaultPrevented || !isSearchShortcut(e)) return;
 
-      if ((!isMod && e.key === '/') || (isMod && e.key === 'k')) {
-        e.preventDefault();
-        const input = document.querySelector<HTMLInputElement>(
-          'input[data-autocomplete-input]',
-        );
-        input?.focus();
-      }
+      const input = document.querySelector<HTMLInputElement>(
+        'input[data-autocomplete-input]',
+      );
+      if (!input) return;
+
+      e.preventDefault();
+      input.focus();
+      input.select();
     };
     window.addEventListener('keydown', listener);
     return () => window.removeEventListener('keydown', listener);
