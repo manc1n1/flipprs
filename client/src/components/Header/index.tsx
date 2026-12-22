@@ -1,6 +1,6 @@
 import styles from './Header.module.css';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Squeeze as Hamburger } from 'hamburger-react';
 import { motion } from 'framer-motion';
@@ -27,6 +27,7 @@ const Header = () => {
     !isHomePage || hasScrolledPastThreshold || isAutocompleteFocused;
   const { data: items = [], isLoading: loadingItems } = useItemsQuery();
   const headerRef = useRef<HTMLElement | null>(null);
+  const navRef = useRef<HTMLElement | null>(null);
   const autocompleteRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
@@ -58,11 +59,38 @@ const Header = () => {
     };
   }, [isHomePage, loadingItems]);
 
+  // Publish the open dropdown's height so sticky content can sit below it.
+  useLayoutEffect(() => {
+    const nav = navRef.current;
+    if (!isOpen || !nav) return;
+
+    const root = document.documentElement;
+    const updateNavHeight = () => {
+      const isDropdown = getComputedStyle(nav).position === 'absolute';
+      root.style.setProperty(
+        '--nav-height',
+        `${isDropdown ? nav.offsetHeight : 0}px`,
+      );
+    };
+
+    const observer = new ResizeObserver(updateNavHeight);
+
+    updateNavHeight();
+    observer.observe(nav);
+
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty('--nav-height');
+    };
+  }, [isOpen]);
+
   useEffect(() => {
     if (!isOpen) return;
 
     const handleClickOutside = (event: MouseEvent | TouchEvent) => {
-      const target = event.target as Node;
+      const target = event.target as Element;
+
+      if (target.closest('[data-docked]')) return;
 
       if (!headerRef.current?.contains(target)) {
         setOpen(false);
@@ -144,7 +172,10 @@ const Header = () => {
             />
           </motion.div>
         )}
-        <nav className={`${styles.nav} ${isOpen ? styles.navOpen : ''}`}>
+        <nav
+          ref={navRef}
+          className={`${styles.nav} ${isOpen ? styles.navOpen : ''}`}
+        >
           <MotionLink
             className={`${styles.navItem} ${styles.mobileOnly}`}
             to='/'

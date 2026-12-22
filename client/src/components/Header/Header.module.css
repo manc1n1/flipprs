@@ -3,8 +3,19 @@
   top: 0;
   z-index: 999;
   height: var(--header-height);
-  background-color: var(--surface);
-  border-bottom: 1px solid var(--highlight);
+}
+
+/* A docked item header hides this layer and draws one sheet behind both. */
+.header::before {
+  content: '';
+  display: var(--header-glass-display, block);
+  position: absolute;
+  inset: 0 0 calc(-1 * var(--nav-height, 0px));
+  z-index: -1;
+  background: var(--header-glass-bg);
+  -webkit-backdrop-filter: var(--header-glass-filter);
+  backdrop-filter: var(--header-glass-filter);
+  pointer-events: none;
 }
 
 .container {
@@ -52,8 +63,6 @@
   max-height: calc(var(--viewport-height) - var(--header-height));
   overflow-y: auto;
   padding: 0.5rem var(--gutter);
-  background-color: var(--surface);
-  border-bottom: 1px solid var(--highlight);
 }
 
 .navOpen {
@@ -106,13 +115,12 @@
     max-height: none;
     overflow: visible;
     padding: 0;
-    border: none;
     white-space: nowrap;
   }
 }
 
 @media (hover: hover) and (pointer: fine) {
   .navItem:hover {
-    background: var(--page-bg);
+    background: var(--surface);
   }
 }

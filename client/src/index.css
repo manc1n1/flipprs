@@ -27,6 +27,8 @@
   text-size-adjust: 100%;
   --viewport-height: 100vh;
   --header-height: 4rem;
+  /* Header sets --nav-height while the dropdown nav is open. */
+  --header-bottom: calc(var(--header-height) + var(--nav-height, 0px));
   --gutter: clamp(0.75rem, 3.5vw, 1.5rem);
   --page-width: 71.75rem;
   --search-width: 31.25rem;
@@ -62,6 +64,8 @@
   --page-bg: var(--bg-dark);
   --surface: var(--accent-dark);
   --highlight: var(--purple-dark);
+  --header-glass-bg: color-mix(in srgb, var(--page-bg) 85%, transparent);
+  --header-glass-filter: blur(12px);
   color: var(--text-dark);
   background-color: var(--page-bg);
 
