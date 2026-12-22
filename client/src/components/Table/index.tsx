@@ -2,7 +2,7 @@
 import styles from './Table.module.css';
 
 import { useCallback, useMemo, useState } from 'react';
-import { LayoutGroup, motion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import {
   ArrowDownUp,
   ArrowDownWideNarrow,
@@ -164,51 +164,48 @@ export function Table<T extends Record<string, any>>({
               ))}
             </tr>
           </thead>
-          <LayoutGroup>
-            <motion.tbody aria-hidden={busy || undefined}>
-              {rows.map((row, rowIndex) => (
-                <motion.tr
-                  layout={!busy}
-                  layoutId={row && `row-${row.id}-${rowIndex}`}
-                  className={styles.tableBodyRow}
-                  key={`${row?.id ?? 'row'}-${rowIndex}`}
-                  transition={{
-                    layout: {
-                      type: 'tween',
-                      duration: 0.8,
-                      ease: [0.25, 0.1, 0.25, 1],
-                    },
-                  }}
-                >
-                  {columns.map((col) => {
-                    const value = row && getValue(row, col.accessor);
-                    return (
-                      <td
-                        className={styles.td}
-                        key={col.id}
+          <motion.tbody aria-hidden={busy || undefined}>
+            {rows.map((row, rowIndex) => (
+              <motion.tr
+                layout={!busy}
+                className={styles.tableBodyRow}
+                key={row?.id ?? `row-${rowIndex}`}
+                transition={{
+                  layout: {
+                    type: 'tween',
+                    duration: 0.8,
+                    ease: [0.25, 0.1, 0.25, 1],
+                  },
+                }}
+              >
+                {columns.map((col) => {
+                  const value = row && getValue(row, col.accessor);
+                  return (
+                    <td
+                      className={styles.td}
+                      key={col.id}
+                    >
+                      <div
+                        className={`${styles.cellInner} ${styles[col.align ?? 'center']}`}
                       >
-                        <div
-                          className={`${styles.cellInner} ${styles[col.align ?? 'center']}`}
-                        >
-                          {!row ? (
-                            <Skeleton
-                              width='4rem'
-                              height='0.875rem'
-                              {...col.skeleton}
-                            />
-                          ) : col.render ? (
-                            col.render(value, row)
-                          ) : (
-                            (value as React.ReactNode)
-                          )}
-                        </div>
-                      </td>
-                    );
-                  })}
-                </motion.tr>
-              ))}
-            </motion.tbody>
-          </LayoutGroup>
+                        {!row ? (
+                          <Skeleton
+                            width='4rem'
+                            height='0.875rem'
+                            {...col.skeleton}
+                          />
+                        ) : col.render ? (
+                          col.render(value, row)
+                        ) : (
+                          (value as React.ReactNode)
+                        )}
+                      </div>
+                    </td>
+                  );
+                })}
+              </motion.tr>
+            ))}
+          </motion.tbody>
         </table>
       </div>
     </div>
