@@ -2,8 +2,6 @@
   --glass-glow: color-mix(in srgb, var(--highlight) 18%, transparent);
   --glass-shine: rgb(255 255 255 / 16%);
   --glass-shadow: rgb(7 7 20 / 30%);
-  --lens-tint: 177 169 255;
-  --selected-text: #fff;
   --glass-border: color-mix(in srgb, var(--highlight) 65%, transparent);
 
   position: relative;
@@ -139,28 +137,6 @@
   z-index: 1;
 }
 
-.lens {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  border-radius: 0.875rem;
-  background:
-    radial-gradient(ellipse at 15% 0%, rgb(255 255 255 / 34%), transparent 65%),
-    radial-gradient(
-      ellipse at 85% 110%,
-      rgb(var(--lens-tint) / 48%),
-      transparent 65%
-    ),
-    rgb(var(--lens-tint) / 23%);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 62%),
-    inset 0 -1px 0 rgb(255 255 255 / 27%),
-    inset 0 0 0 1px rgb(255 255 255 / 18%),
-    inset 0 0 6px rgb(255 255 255 / 12%);
-  pointer-events: none;
-}
-
 .option {
   display: flex;
   align-items: center;
@@ -199,8 +175,6 @@
     --glass-glow: transparent;
     --glass-shine: rgb(255 255 255 / 70%);
     --glass-shadow: rgb(41 44 75 / 12%);
-    --lens-tint: 255 255 255;
-    --selected-text: var(--accent-dark);
   }
 }
 

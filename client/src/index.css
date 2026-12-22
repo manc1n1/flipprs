@@ -65,6 +65,7 @@
   --page-bg: var(--bg-dark);
   --surface: var(--accent-dark);
   --highlight: var(--purple-dark);
+  --selected-text: #fff;
   --glass-bg: color-mix(in srgb, var(--page-bg) 85%, transparent);
   --glass-filter: blur(12px);
   color: var(--text-dark);
@@ -141,6 +142,7 @@ body::after {
     --page-bg: var(--bg-light);
     --surface: var(--accent-light);
     --highlight: var(--yellow-light);
+    --selected-text: var(--accent-dark);
     color: var(--text-light);
 
     scrollbar-color: var(--text-light) transparent;

@@ -1,26 +1,42 @@
 import styles from './Header.module.css';
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type MouseEvent,
+  type PointerEvent,
+} from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Squeeze as Hamburger } from 'hamburger-react';
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Heart, House } from 'lucide-react';
 
 import { Autocomplete, ItemOption } from '@/components/Autocomplete';
+import Lens from '@/components/Lens';
 import Logo from '@/components/Logo';
 
 import { useItemsQuery } from '@/hooks/useItemsQuery';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useStickyShift } from '@/hooks/useStickyShift';
 
 import type { TSearchItem } from '@/types/item';
 
-const MotionLink = motion.create(Link);
+const NAV_ITEMS = [
+  { to: '/', label: 'Home', icon: House, mobileOnly: true },
+  { to: '/favourites', label: 'Favourites', icon: Heart, mobileOnly: false },
+];
+
+const LENS_SLIDE_MS = 250;
 
 const Header = () => {
   const [isOpen, setOpen] = useState(false);
   const [hasScrolledPastThreshold, setHasScrolledPastThreshold] =
     useState(false);
   const [isAutocompleteFocused, setIsAutocompleteFocused] = useState(false);
+  const [navHover, setNavHover] = useState<number | null>(null);
+  const reduced = useReducedMotion();
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const isHomePage = pathname === '/';
@@ -29,6 +45,7 @@ const Header = () => {
   const { data: items = [], isLoading: loadingItems } = useItemsQuery();
   const headerRef = useRef<HTMLElement | null>(null);
   const navRef = useRef<HTMLElement | null>(null);
+  const touchStart = useRef<number | null>(null);
   const autocompleteRef = useRef<HTMLInputElement | null>(null);
 
   useStickyShift(headerRef);
@@ -90,7 +107,7 @@ const Header = () => {
   useEffect(() => {
     if (!isOpen) return;
 
-    const handleClickOutside = (event: MouseEvent | TouchEvent) => {
+    const handleClickOutside = (event: globalThis.MouseEvent | TouchEvent) => {
       const target = event.target as Element;
 
       if (target.closest('[data-docked]')) return;
@@ -117,6 +134,66 @@ const Header = () => {
   }, [pathname]);
 
   const closeMenu = () => setOpen(false);
+
+  const isWide = useMediaQuery('(min-width: 64rem)');
+  const isMenuOpen = isOpen && !isWide;
+  const navItems = NAV_ITEMS.filter(({ mobileOnly }) => !isWide || !mobileOnly);
+
+  // Show the lens on the hovered or pressed button, otherwise on the current
+  // page's button. -1 hides it on pages without one.
+  const currentNavItem = navItems.findIndex(({ to }) => to === pathname);
+  const lensIndex = navHover ?? currentNavItem;
+
+  const resetLens = () => {
+    touchStart.current = null;
+    setNavHover(null);
+  };
+
+  // Mouse: the lens follows the pointer and resets when it leaves the nav.
+  // Touch is ignored here because lifting a finger also fires a leave event,
+  // which would send the lens back before the click arrives.
+  const handleNavEnter = (event: PointerEvent, index: number) => {
+    if (event.pointerType !== 'touch') setNavHover(index);
+  };
+
+  const handleNavLeave = (event: PointerEvent) => {
+    if (event.pointerType !== 'touch') resetLens();
+  };
+
+  // Touch: move the lens as soon as the finger lands.
+  const handleNavDown = (event: PointerEvent, index: number) => {
+    if (event.pointerType !== 'touch') return;
+    touchStart.current = event.timeStamp;
+    setNavHover(index);
+  };
+
+  // Sliding off the button before lifting means no click, so reset the lens.
+  const handleNavUp = (event: PointerEvent<HTMLAnchorElement>) => {
+    if (event.pointerType !== 'touch') return;
+    const released = document.elementFromPoint(event.clientX, event.clientY);
+    if (!event.currentTarget.contains(released)) resetLens();
+  };
+
+  // The link changes the page. This closes the open menu and clears the lens
+  // after a touch. A mouse on the wide nav keeps its hover.
+  const handleNavClick = (event: MouseEvent, to: string) => {
+    if (!isMenuOpen && touchStart.current === null) return;
+
+    // After a touch, keep the menu open until LENS_SLIDE_MS has passed since the
+    // finger landed, so the lens is seen arriving. A mouse or keyboard click has
+    // no touch start, so it closes the menu right away.
+    const elapsed =
+      touchStart.current === null
+        ? LENS_SLIDE_MS
+        : event.timeStamp - touchStart.current;
+    const wait =
+      reduced || to === pathname ? 0 : Math.max(0, LENS_SLIDE_MS - elapsed);
+
+    setTimeout(() => {
+      closeMenu();
+      resetLens();
+    }, wait);
+  };
 
   const handleSelect = (item: TSearchItem) => {
     autocompleteRef.current?.blur();
@@ -179,24 +256,38 @@ const Header = () => {
           ref={navRef}
           className={`${styles.nav} ${isOpen ? styles.navOpen : ''}`}
         >
-          <MotionLink
-            className={`${styles.navItem} ${styles.mobileOnly}`}
-            to='/'
-            onClick={closeMenu}
-            whileTap={{ scale: 0.99 }}
+          <div
+            className={styles.navItems}
+            onPointerLeave={handleNavLeave}
           >
-            <House size={22} />
-            <span>Home</span>
-          </MotionLink>
-          <MotionLink
-            className={styles.navItem}
-            to='/favourites'
-            onClick={closeMenu}
-            whileTap={{ scale: 0.99 }}
-          >
-            <Heart size={22} />
-            <span>Favourites</span>
-          </MotionLink>
+            <AnimatePresence>
+              {lensIndex >= 0 && (
+                <Lens
+                  axis={isWide ? 'x' : 'y'}
+                  className={styles.navLens}
+                  index={lensIndex}
+                  count={navItems.length}
+                  height='var(--control-size)'
+                />
+              )}
+            </AnimatePresence>
+            {navItems.map(({ to, label, icon: Icon }, index) => (
+              <Link
+                key={to}
+                className={styles.navItem}
+                data-highlighted={index === lensIndex || undefined}
+                to={to}
+                onClick={(event) => handleNavClick(event, to)}
+                onPointerEnter={(event) => handleNavEnter(event, index)}
+                onPointerDown={(event) => handleNavDown(event, index)}
+                onPointerUp={handleNavUp}
+                onPointerCancel={resetLens}
+              >
+                <Icon size={22} />
+                <span>{label}</span>
+              </Link>
+            ))}
+          </div>
         </nav>
       </div>
     </header>
