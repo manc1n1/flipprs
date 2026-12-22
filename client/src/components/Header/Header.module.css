@@ -22,6 +22,7 @@
 .hamburger {
   grid-area: menu;
   justify-self: start;
+  margin-inline-start: calc((var(--control-size) - 3rem) / 2);
 }
 
 .autocompleteContainer {
