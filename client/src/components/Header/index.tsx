@@ -10,6 +10,7 @@ import { Autocomplete, ItemOption } from '@/components/Autocomplete';
 import Logo from '@/components/Logo';
 
 import { useItemsQuery } from '@/hooks/useItemsQuery';
+import { useStickyShift } from '@/hooks/useStickyShift';
 
 import type { TSearchItem } from '@/types/item';
 
@@ -29,6 +30,8 @@ const Header = () => {
   const headerRef = useRef<HTMLElement | null>(null);
   const navRef = useRef<HTMLElement | null>(null);
   const autocompleteRef = useRef<HTMLInputElement | null>(null);
+
+  useStickyShift(headerRef);
 
   useEffect(() => {
     if (!isHomePage) {

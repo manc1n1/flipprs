@@ -29,6 +29,7 @@ import { Chip } from '@/components/Chip';
 
 import { useFavourites } from '@/hooks/useFavourites';
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard';
+import { useStickyShift } from '@/hooks/useStickyShift';
 
 import type { TItem, TPriceChangeSummary } from '@/types/item';
 import type { TTIME_RANGE_KEY } from '@/types/chart';
@@ -62,6 +63,8 @@ const ItemHeader = memo(function ItemHeader({
   const timestampRef = useRef<HTMLSpanElement>(null);
   const scrollThreshold = useRef(0);
   const summaryRef = useRef<HTMLDivElement>(null);
+
+  useStickyShift(headerRef);
 
   useEffect(() => {
     const header = headerRef.current;
