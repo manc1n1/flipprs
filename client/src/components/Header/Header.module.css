@@ -3,6 +3,9 @@
   top: 0;
   z-index: 999;
   height: var(--header-height);
+  /* iOS Safari tints the status bar from this element's own background. Without
+     one it samples pixels once and keeps the old color when the theme changes. */
+  background-color: color-mix(in srgb, var(--page-bg) 1%, transparent);
 }
 
 /* A docked item header hides this layer and draws one sheet behind both. */
