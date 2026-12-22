@@ -13,8 +13,10 @@
   content: '';
   display: var(--header-glass-display, block);
   position: absolute;
-  inset: 0 auto calc(-1 * var(--nav-height, 0px)) 0;
-  /* Safari on iPhone Duo can lay out sticky elements narrower than the page. */
+  inset: 0 auto calc(-1 * var(--nav-height, 0px))
+    calc(-1 * var(--sticky-shift, 0px));
+  /* Safari on iPhone Duo can lay out sticky elements narrower than the page and
+     shifted from its edge. useStickyShift sets --sticky-shift. */
   width: 100vw;
   z-index: -1;
   background: var(--header-glass-bg);
