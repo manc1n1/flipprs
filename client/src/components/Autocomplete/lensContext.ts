@@ -1,6 +1,6 @@
 import { createContext } from 'react';
 
-export type LensProps = { index: number; count: number; height: number };
+import type { LensProps } from '@/components/Lens';
 
 export const LensContext = createContext<LensProps>({
   index: -1,

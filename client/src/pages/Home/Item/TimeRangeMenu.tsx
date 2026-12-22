@@ -1,21 +1,9 @@
 import styles from './Item.module.css';
 
-import {
-  useEffect,
-  useId,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type PointerEvent,
-} from 'react';
-import {
-  animate,
-  motion,
-  useMotionValue,
-  useReducedMotion,
-  useSpring,
-  useTransform,
-} from 'framer-motion';
+import { useEffect, useId, useRef, useState, type PointerEvent } from 'react';
+import { useMotionValue, useReducedMotion, useSpring } from 'framer-motion';
+
+import Lens from '@/components/Lens';
 
 import type { TTIME_RANGE_KEY } from '@/types/chart';
 
@@ -48,39 +36,7 @@ export default function TimeRangeMenu({ range, loading, onChange }: Props) {
   const selected = TIME_RANGE_ORDER.indexOf(range);
   const [preview, setPreview] = useState<number | null>(null);
   const position = useMotionValue(selected);
-  const tail = useSpring(position, {
-    stiffness: 310,
-    damping: 21,
-    mass: 0.85,
-  });
   const lift = useSpring(0, { stiffness: 540, damping: 29, mass: 0.75 });
-  const transform = useTransform(() => {
-    const head = position.get();
-    const lag = reduced ? 0 : head - tail.get();
-    const back = clampPosition(head - Math.tanh(lag * 1.25) * 0.95);
-    const stretch = Math.abs(head - back);
-    const center = (head + back) / 2;
-    const raised = reduced ? 0 : lift.get();
-    const width = 1 + stretch + raised * 0.22;
-    const height = 1 + raised * 0.53 - stretch * (0.22 - raised * 0.12);
-    return `translateX(${center * 100}%) scale(${width}, ${height})`;
-  });
-
-  useLayoutEffect(() => {
-    if (preview !== null || position.get() === selected) return;
-    if (reduced) {
-      position.jump(selected);
-      return;
-    }
-    const animation = animate(position, selected, {
-      type: 'spring',
-      stiffness: 520,
-      damping: 38,
-      mass: 0.85,
-      velocity: 0,
-    });
-    return () => animation.stop();
-  }, [position, selected, preview, reduced]);
 
   useEffect(() => {
     const element = container.current;
@@ -169,10 +125,15 @@ export default function TimeRangeMenu({ range, loading, onChange }: Props) {
         if (event.target === event.currentTarget) cancel(event);
       }}
     >
-      <motion.span
-        aria-hidden='true'
+      <Lens
+        axis='x'
         className={styles.rangeLens}
-        style={{ transform }}
+        index={selected}
+        count={TIME_RANGE_ORDER.length}
+        height='100%'
+        position={position}
+        lift={lift}
+        held={preview !== null}
       />
       {TIME_RANGE_ORDER.map((key, index) => (
         <label
