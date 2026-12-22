@@ -13,7 +13,9 @@
   content: '';
   display: var(--header-glass-display, block);
   position: absolute;
-  inset: 0 0 calc(-1 * var(--nav-height, 0px));
+  inset: 0 auto calc(-1 * var(--nav-height, 0px)) 0;
+  /* Safari on iPhone Duo can lay out sticky elements narrower than the page. */
+  width: 100vw;
   z-index: -1;
   background: var(--header-glass-bg);
   -webkit-backdrop-filter: var(--header-glass-filter);

@@ -70,6 +70,7 @@ const ItemHeader = memo(function ItemHeader({
     if (!header || !timestamp) return;
 
     const mobile = window.matchMedia('(max-width: 47.999rem)');
+    const siteHeader = document.querySelector('header');
 
     const handleScroll = () => {
       // An open nav would cover the expanded header, so collapse below it.
@@ -82,10 +83,13 @@ const ItemHeader = memo(function ItemHeader({
       );
 
       // The end of the page can push the sticky header up under the site header.
+      // Measure from the site header, since overscroll can shift them together.
       const { position, top } = getComputedStyle(header);
+      const siteHeaderTop = siteHeader?.getBoundingClientRect().top ?? 0;
       setIsDocked(
         position === 'sticky' &&
-          header.getBoundingClientRect().top > parseFloat(top) - 1,
+          header.getBoundingClientRect().top - siteHeaderTop >
+            parseFloat(top) - 1,
       );
     };
 
@@ -197,107 +201,109 @@ const ItemHeader = memo(function ItemHeader({
       data-scrolled={isScrolled || undefined}
       data-docked={isDocked || undefined}
     >
-      <div className={styles.item}>
-        <WikiImage
-          icon={item.icon}
-          alt={item.name}
-        />
-        <span>{item.name}</span>
-        <motion.button
-          type='button'
-          aria-label='Add favourite'
-          onClick={handleFavourite}
-          className={styles.favouriteMotionButton}
-          whileTap={{ scale: 0.95 }}
-        >
-          {isFavourite(item.id) ? (
-            <Heart className={styles.favoriteFill} />
-          ) : (
-            <Heart />
-          )}
-        </motion.button>
-      </div>
-      <div
-        ref={summaryRef}
-        className={styles.summary}
-      >
-        <div className={styles.currentPrice}>
-          <PriceChange value={currentPrice} />
-        </div>
-        {loadingChange && (
-          <div className={styles.priceChangeInfoRow}>
-            <Skeleton width='10rem' />
-          </div>
-        )}
-        {!loadingChange && priceChangeSummary && (
-          <div
-            className={`${styles.priceChangeInfoRow} ${
-              priceChangeSummary.valueChange > 0
-                ? styles.positive
-                : priceChangeSummary.valueChange < 0
-                  ? styles.negative
-                  : ''
-            }`}
-          >
-            <div className={styles.priceChange}>
-              <PriceChange
-                value={priceChangeSummary.valueChange}
-                formatter={formatSignedPrice}
-              />
-            </div>
-            <Chip value={priceChangeSummary.percentChange} />
-            <div className={styles.trendIcon}>
-              {priceChangeSummary.valueChange > 0 ? (
-                <TrendingUp />
-              ) : priceChangeSummary.valueChange < 0 ? (
-                <TrendingDown />
-              ) : (
-                <Equal />
-              )}
-            </div>
-            <div className={styles.range}>{range}</div>
-          </div>
-        )}
-      </div>
-      <span
-        ref={timestampRef}
-        className={styles.timestamp}
-      >
-        {latestTrade && <>Last traded&nbsp;</>}
-        <LastUpdateTime timestamp={latestTrade} />
-      </span>
-      <div className={styles.subheader}>
-        <span className={styles.itemId}>Item ID: {item.id}</span>
-        <div className={styles.links}>
-          <motion.a
-            href={`https://oldschool.runescape.wiki/w/Special:Lookup?type=item&id=${item.id}`}
-            target='_blank'
-            rel='noreferrer noopener'
-            aria-label='To wiki'
-            className={styles.motionButton}
-            whileTap={{ scale: 0.95 }}
-          >
-            <OSRSWikiLogo className={styles.wikiIcon} />
-          </motion.a>
-          <motion.a
-            href={`https://secure.runescape.com/m=itemdb_oldschool/viewitem?obj=${item.id}`}
-            target='_blank'
-            rel='noreferrer noopener'
-            aria-label='To official grand exchange'
-            className={styles.motionButton}
-            whileTap={{ scale: 0.95 }}
-          >
-            <OSRS className={styles.osrsIcon} />
-          </motion.a>
+      <div className={styles.layout}>
+        <div className={styles.item}>
+          <WikiImage
+            icon={item.icon}
+            alt={item.name}
+          />
+          <span>{item.name}</span>
           <motion.button
             type='button'
-            aria-label='Copy to clipboard'
-            onClick={handleCopy}
-            className={styles.motionButton}
+            aria-label='Add favourite'
+            onClick={handleFavourite}
+            className={styles.favouriteMotionButton}
             whileTap={{ scale: 0.95 }}
           >
-            {copied ? <CopyCheck /> : <Copy />}
+            {isFavourite(item.id) ? (
+              <Heart className={styles.favoriteFill} />
+            ) : (
+              <Heart />
+            )}
           </motion.button>
+        </div>
+        <div
+          ref={summaryRef}
+          className={styles.summary}
+        >
+          <div className={styles.currentPrice}>
+            <PriceChange value={currentPrice} />
+          </div>
+          {loadingChange && (
+            <div className={styles.priceChangeInfoRow}>
+              <Skeleton width='10rem' />
+            </div>
+          )}
+          {!loadingChange && priceChangeSummary && (
+            <div
+              className={`${styles.priceChangeInfoRow} ${
+                priceChangeSummary.valueChange > 0
+                  ? styles.positive
+                  : priceChangeSummary.valueChange < 0
+                    ? styles.negative
+                    : ''
+              }`}
+            >
+              <div className={styles.priceChange}>
+                <PriceChange
+                  value={priceChangeSummary.valueChange}
+                  formatter={formatSignedPrice}
+                />
+              </div>
+              <Chip value={priceChangeSummary.percentChange} />
+              <div className={styles.trendIcon}>
+                {priceChangeSummary.valueChange > 0 ? (
+                  <TrendingUp />
+                ) : priceChangeSummary.valueChange < 0 ? (
+                  <TrendingDown />
+                ) : (
+                  <Equal />
+                )}
+              </div>
+              <div className={styles.range}>{range}</div>
+            </div>
+          )}
+        </div>
+        <span
+          ref={timestampRef}
+          className={styles.timestamp}
+        >
+          {latestTrade && <>Last traded&nbsp;</>}
+          <LastUpdateTime timestamp={latestTrade} />
+        </span>
+        <div className={styles.subheader}>
+          <span className={styles.itemId}>Item ID: {item.id}</span>
+          <div className={styles.links}>
+            <motion.a
+              href={`https://oldschool.runescape.wiki/w/Special:Lookup?type=item&id=${item.id}`}
+              target='_blank'
+              rel='noreferrer noopener'
+              aria-label='To wiki'
+              className={styles.motionButton}
+              whileTap={{ scale: 0.95 }}
+            >
+              <OSRSWikiLogo className={styles.wikiIcon} />
+            </motion.a>
+            <motion.a
+              href={`https://secure.runescape.com/m=itemdb_oldschool/viewitem?obj=${item.id}`}
+              target='_blank'
+              rel='noreferrer noopener'
+              aria-label='To official grand exchange'
+              className={styles.motionButton}
+              whileTap={{ scale: 0.95 }}
+            >
+              <OSRS className={styles.osrsIcon} />
+            </motion.a>
+            <motion.button
+              type='button'
+              aria-label='Copy to clipboard'
+              onClick={handleCopy}
+              className={styles.motionButton}
+              whileTap={{ scale: 0.95 }}
+            >
+              {copied ? <CopyCheck /> : <Copy />}
+            </motion.button>
+          </div>
         </div>
       </div>
     </div>
