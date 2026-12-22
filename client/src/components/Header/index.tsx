@@ -152,7 +152,7 @@ const Header = () => {
             whileTap={{ scale: 0.99 }}
           >
             <House size={22} />
-            <span className={styles.navItemLabel}>Home</span>
+            <span>Home</span>
           </MotionLink>
           <MotionLink
             className={styles.navItem}
@@ -161,7 +161,7 @@ const Header = () => {
             whileTap={{ scale: 0.99 }}
           >
             <Heart size={22} />
-            <span className={styles.navItemLabel}>Favourites</span>
+            <span>Favourites</span>
           </MotionLink>
         </nav>
       </div>
