@@ -46,6 +46,8 @@ import F2PIcon from '@/assets/images/Free-to-play_icon.png';
 
 const MotionLink = motion.create(Link);
 
+const getRowKey = (row: TItem) => row.id;
+
 const Favourites = () => {
   const {
     favourites,
@@ -369,6 +371,7 @@ const Favourites = () => {
       {loading || hasFavourites ? (
         <Table
           columns={columns}
+          getRowKey={getRowKey}
           data={favItems}
           loading={loading}
           placeholderRows={Math.min(favourites.length || 8, 20)}
