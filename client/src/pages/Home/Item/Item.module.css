@@ -157,6 +157,21 @@
   box-shadow: 0 1px 3px rgb(0 0 0 / 22%);
 }
 
+.switchIcon {
+  display: grid;
+}
+
+.chartSwitch:is([data-trend='pending'], [data-trend='flat']):not(
+    [aria-checked='true']
+  )
+  .switchThumb {
+  color: currentColor;
+}
+
+.chartSwitch[data-trend='down']:not([aria-checked='true']) .switchThumb {
+  color: var(--red-dark);
+}
+
 .chartSwitch[aria-checked='true'] .switchTrack {
   background: var(--green-dark);
 }
@@ -192,6 +207,10 @@
   .switchThumb {
     background: var(--accent-light);
     color: var(--green-light);
+  }
+
+  .chartSwitch[data-trend='down']:not([aria-checked='true']) .switchThumb {
+    color: var(--red-light);
   }
 
   .chartSwitch[aria-checked='true'] .switchTrack {
@@ -232,7 +251,9 @@
   }
 
   .switchThumb {
-    transition: transform 200ms ease;
+    transition:
+      transform 200ms ease,
+      color 240ms ease;
   }
 }
 
