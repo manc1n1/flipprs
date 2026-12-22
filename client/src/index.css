@@ -14,6 +14,8 @@
 }
 
 :root {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
   --viewport-height: 100vh;
   --header-height: 4rem;
   --gutter: clamp(0.75rem, 3.5vw, 1.5rem);
