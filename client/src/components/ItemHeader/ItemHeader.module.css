@@ -151,7 +151,7 @@
 @media (min-width: 48rem) {
   .container {
     position: sticky;
-    top: var(--header-height);
+    top: var(--header-bottom);
     z-index: 4;
     grid-template-columns: minmax(0, 1fr) auto;
     column-gap: 1rem;
@@ -163,10 +163,19 @@
     inset-block: 0;
     inset-inline: calc(50% - 50vw);
     z-index: -1;
-    background: color-mix(in srgb, var(--page-bg) 85%, transparent);
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
+    background: var(--header-glass-bg);
+    -webkit-backdrop-filter: var(--header-glass-filter);
+    backdrop-filter: var(--header-glass-filter);
     pointer-events: none;
+  }
+
+  /* While docked, one sheet covers the header, nav and item header so their blurs can't seam. */
+  .container[data-docked]::before {
+    top: calc(-1 * var(--header-bottom));
+  }
+
+  :root:has(.container[data-docked]) {
+    --header-glass-display: none;
   }
 
   .favouriteMotionButton {
@@ -197,7 +206,7 @@
     --compact-height: calc(var(--control-size) + 1rem);
 
     position: sticky;
-    top: var(--header-height);
+    top: var(--header-bottom);
     z-index: 4;
 
     display: grid;
@@ -223,11 +232,20 @@
     inset-block: 0;
     inset-inline: calc(50% - 50vw);
     z-index: -1;
-    background: color-mix(in srgb, var(--page-bg) 85%, transparent);
-    -webkit-backdrop-filter: blur(16px) saturate(150%);
-    backdrop-filter: blur(16px) saturate(150%);
+    background: var(--header-glass-bg);
+    -webkit-backdrop-filter: var(--header-glass-filter);
+    backdrop-filter: var(--header-glass-filter);
     box-shadow: 0 4px 12px rgb(0 0 0 / 10%);
     pointer-events: none;
+  }
+
+  /* While docked, one sheet covers the header, nav and item header so their blurs can't seam. */
+  .container[data-scrolled][data-docked]::before {
+    top: calc(-1 * var(--header-bottom));
+  }
+
+  :root:has(.container[data-scrolled][data-docked]) {
+    --header-glass-display: none;
   }
 
   .container[data-scrolled] .item,

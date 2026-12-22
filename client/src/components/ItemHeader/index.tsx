@@ -58,6 +58,7 @@ const ItemHeader = memo(function ItemHeader({
   const headerRef = useRef<HTMLDivElement>(null);
   const expandedHeight = useRef(0);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [isDocked, setIsDocked] = useState(false);
   const timestampRef = useRef<HTMLSpanElement>(null);
   const scrollThreshold = useRef(0);
   const summaryRef = useRef<HTMLDivElement>(null);
@@ -71,7 +72,21 @@ const ItemHeader = memo(function ItemHeader({
     const mobile = window.matchMedia('(max-width: 47.999rem)');
 
     const handleScroll = () => {
-      setIsScrolled(mobile.matches && window.scrollY > scrollThreshold.current);
+      // An open nav would cover the expanded header, so collapse below it.
+      const navHeight = parseFloat(
+        document.documentElement.style.getPropertyValue('--nav-height'),
+      );
+      setIsScrolled(
+        mobile.matches &&
+          (navHeight > 0 || window.scrollY > scrollThreshold.current),
+      );
+
+      // The end of the page can push the sticky header up under the site header.
+      const { position, top } = getComputedStyle(header);
+      setIsDocked(
+        position === 'sticky' &&
+          header.getBoundingClientRect().top > parseFloat(top) - 1,
+      );
     };
 
     const measureHeader = () => {
@@ -92,16 +107,21 @@ const ItemHeader = memo(function ItemHeader({
     };
 
     const observer = new ResizeObserver(measureHeader);
+    const navObserver = new MutationObserver(measureHeader);
 
     measureHeader();
     observer.observe(header);
     observer.observe(timestamp);
+    navObserver.observe(document.documentElement, {
+      attributeFilter: ['style'],
+    });
 
     window.addEventListener('scroll', handleScroll, { passive: true });
     mobile.addEventListener('change', measureHeader);
 
     return () => {
       observer.disconnect();
+      navObserver.disconnect();
       window.removeEventListener('scroll', handleScroll);
       mobile.removeEventListener('change', measureHeader);
     };
@@ -175,6 +195,7 @@ const ItemHeader = memo(function ItemHeader({
       ref={headerRef}
       className={styles.container}
       data-scrolled={isScrolled || undefined}
+      data-docked={isDocked || undefined}
     >
       <div className={styles.item}>
         <WikiImage
