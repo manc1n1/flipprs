@@ -1,3 +1,9 @@
+/* Keep top toasts below the heart row. The compact height clears it at every
+   screen size, whether the header is expanded or collapsed. */
+:root:has(.container) {
+  --toast-clearance: var(--compact-height);
+}
+
 .container {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -203,8 +209,6 @@
 
 @media (max-width: 47.999rem) {
   .container[data-scrolled] {
-    --compact-height: calc(var(--control-size) + 1rem);
-
     position: sticky;
     top: var(--header-bottom);
     z-index: 4;

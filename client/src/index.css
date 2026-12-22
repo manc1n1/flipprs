@@ -33,6 +33,7 @@
   --page-width: 71.75rem;
   --search-width: 31.25rem;
   --control-size: 2.75rem;
+  --compact-height: calc(var(--control-size) + 1rem);
 
   --bg-dark: #1e1e2e;
   --bg-light: #eff1f5;
@@ -87,7 +88,8 @@
   }
 
   [data-sonner-toaster][data-y-position='top'] {
-    top: calc(var(--header-height) + 0.75rem);
+    /* The item header sets --toast-clearance while it is on the page. */
+    top: calc(var(--header-bottom) + var(--toast-clearance, 0px) + 0.75rem);
 
     [data-sonner-toast][data-mounted='false'],
     [data-sonner-toast][data-removed='true'][data-swipe-out='false'] {
