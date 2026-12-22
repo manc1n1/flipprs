@@ -29,6 +29,7 @@ interface ISortConfig {
 
 interface ITableProps<T> {
   columns: IColumn<T>[];
+  getRowKey: (row: T) => React.Key;
   data?: T[];
   loading?: boolean;
   placeholderRows?: number;
@@ -37,6 +38,7 @@ interface ITableProps<T> {
 
 export function Table<T extends Record<string, any>>({
   columns,
+  getRowKey,
   data,
   loading = false,
   placeholderRows = 10,
@@ -169,7 +171,7 @@ export function Table<T extends Record<string, any>>({
               <motion.tr
                 layout={!busy}
                 className={styles.tableBodyRow}
-                key={row?.id ?? `row-${rowIndex}`}
+                key={row ? getRowKey(row) : `row-${rowIndex}`}
                 transition={{
                   layout: {
                     type: 'tween',
