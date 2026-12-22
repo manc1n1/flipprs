@@ -11,6 +11,7 @@ import {
   useState,
 } from 'react';
 import { FixedSizeList as List } from 'react-window';
+import { Command } from 'lucide-react';
 
 import { type IItemData, MemoizedRow } from '@/components/Row';
 import WikiImage from '@/components/WikiImage';
@@ -19,6 +20,8 @@ import { LoadingStatus, Skeleton } from '@/components/Skeleton';
 import { useClickOutside } from '@/hooks/useClickOutside';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { useDebouncedCallback } from '@/hooks/useDebouncedCallback';
+
+import { searchShortcut } from '@/utils/shortcuts';
 
 import type { TSearchItem } from '@/types/item';
 
@@ -188,6 +191,7 @@ export const Autocomplete = forwardRef<
           type='text'
           name='search'
           aria-label='Search items'
+          aria-keyshortcuts={searchShortcut.ariaKeys}
           value={inputValue}
           placeholder={placeholder}
           onChange={(e) => {
@@ -205,6 +209,19 @@ export const Autocomplete = forwardRef<
           onKeyDown={handleKeyDown}
         />
         <span className={styles.itemCount}>
+          {!inputValue && (
+            <kbd
+              className={styles.shortcut}
+              aria-hidden='true'
+            >
+              {searchShortcut.modifier === 'command' ? (
+                <Command className={styles.shortcutIcon} />
+              ) : (
+                searchShortcut.modifier
+              )}
+              <span>K</span>
+            </kbd>
+          )}
           {itemCount.length !== 1 && (
             <span className={styles.count}>{itemCount.length} items</span>
           )}
