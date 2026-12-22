@@ -2,6 +2,7 @@
   position: relative;
   display: flex;
   justify-content: center;
+  overflow-x: clip;
   min-height: calc(var(--viewport-height) - var(--header-height));
 }
 

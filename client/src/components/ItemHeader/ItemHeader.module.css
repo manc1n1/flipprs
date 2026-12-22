@@ -155,11 +155,20 @@
     position: sticky;
     top: var(--header-height);
     z-index: 4;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 1rem;
+  }
+
+  .container::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline: calc(50% - 50vw);
+    z-index: -1;
     background: color-mix(in srgb, var(--page-bg) 85%, transparent);
     -webkit-backdrop-filter: blur(12px);
     backdrop-filter: blur(12px);
-    grid-template-columns: minmax(0, 1fr) auto;
-    column-gap: 1rem;
+    pointer-events: none;
   }
 
   .favouriteMotionButton {
@@ -208,11 +217,19 @@
 
     /* Preserve the original space to prevent scroll jumping. */
     margin-bottom: calc(var(--expanded-height) - var(--compact-height));
+  }
 
+  .container[data-scrolled]::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline: calc(50% - 50vw);
+    z-index: -1;
     background: color-mix(in srgb, var(--page-bg) 85%, transparent);
     -webkit-backdrop-filter: blur(16px) saturate(150%);
     backdrop-filter: blur(16px) saturate(150%);
     box-shadow: 0 4px 12px rgb(0 0 0 / 10%);
+    pointer-events: none;
   }
 
   .container[data-scrolled] .item,
