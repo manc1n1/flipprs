@@ -13,6 +13,8 @@ import {
 import { FixedSizeList as List } from 'react-window';
 import { Command } from 'lucide-react';
 
+import { LensContext } from './lensContext';
+import { LensList } from './LensList';
 import { type IItemData, MemoizedRow } from '@/components/Row';
 import WikiImage from '@/components/WikiImage';
 import { LoadingStatus, Skeleton } from '@/components/Skeleton';
@@ -115,6 +117,15 @@ export const Autocomplete = forwardRef<
   const visibleCount = Math.min(filteredOptions.length, 5);
   const dynamicHeight = visibleCount * itemHeight;
 
+  const lens = useMemo(
+    () => ({
+      index: highlightedIndex,
+      count: filteredOptions.length,
+      height: itemHeight,
+    }),
+    [highlightedIndex, filteredOptions.length, itemHeight],
+  );
+
   useClickOutside(containerRef, () => setIsOpen(false));
 
   const handleKeyDown = (e: KeyboardEvent) => {
@@ -183,74 +194,79 @@ export const Autocomplete = forwardRef<
       ref={containerRef}
       className={styles.autocompleteContainer}
     >
-      <label className={styles.searchField}>
-        <input
-          ref={inputRef}
-          className={styles.autocompleteInput}
-          data-autocomplete-input
-          type='text'
-          name='search'
-          aria-label='Search items'
-          aria-keyshortcuts={searchShortcut.ariaKeys}
-          value={inputValue}
-          placeholder={placeholder}
-          onChange={(e) => {
-            const val = e.target.value;
-            setInputValue(val);
-            setIsOpen(false);
-            setHighlightedIndex(-1);
-            updateFilteredOptions(val);
-          }}
-          onFocus={() => {
-            if (filteredOptions.length > 0) {
-              setIsOpen(true);
-            }
-          }}
-          onKeyDown={handleKeyDown}
-        />
-        <span className={styles.itemCount}>
-          {!inputValue && (
-            <kbd
-              className={styles.shortcut}
-              aria-hidden='true'
-            >
-              {searchShortcut.modifier === 'command' ? (
-                <Command className={styles.shortcutIcon} />
-              ) : (
-                searchShortcut.modifier
-              )}
-              <span>K</span>
-            </kbd>
-          )}
-          {itemCount.length !== 1 && (
-            <span className={styles.count}>{itemCount.length} items</span>
-          )}
-          <span
-            className={options.length > 0 ? styles.dot : styles.dotOffline}
+      <div className={styles.searchFieldContainer}>
+        <label className={styles.searchField}>
+          <input
+            ref={inputRef}
+            className={styles.autocompleteInput}
+            data-autocomplete-input
+            type='text'
+            name='search'
+            aria-label='Search items'
+            aria-keyshortcuts={searchShortcut.ariaKeys}
+            value={inputValue}
+            placeholder={placeholder}
+            onChange={(e) => {
+              const val = e.target.value;
+              setInputValue(val);
+              setIsOpen(false);
+              setHighlightedIndex(-1);
+              updateFilteredOptions(val);
+            }}
+            onFocus={() => {
+              if (filteredOptions.length > 0) {
+                setIsOpen(true);
+              }
+            }}
+            onKeyDown={handleKeyDown}
           />
-        </span>
-      </label>
+          <span className={styles.itemCount}>
+            {!inputValue && (
+              <kbd
+                className={styles.shortcut}
+                aria-hidden='true'
+              >
+                {searchShortcut.modifier === 'command' ? (
+                  <Command className={styles.shortcutIcon} />
+                ) : (
+                  searchShortcut.modifier
+                )}
+                <span>K</span>
+              </kbd>
+            )}
+            {itemCount.length !== 1 && (
+              <span className={styles.count}>{itemCount.length} items</span>
+            )}
+            <span
+              className={options.length > 0 ? styles.dot : styles.dotOffline}
+            />
+          </span>
+        </label>
+      </div>
       {isOpen && filteredOptions.length > 0 && (
         <div className={styles.autocompleteDropdown}>
-          <List<IItemData<T>>
-            ref={listRef}
-            height={dynamicHeight}
-            width='100%'
-            overscanCount={10}
-            children={MemoizedRow}
-            itemSize={itemHeight}
-            itemCount={filteredOptions.length}
-            itemData={{
-              filteredOptions,
-              highlightedIndex,
-              renderOption,
-              onSelect: handleSelect,
-              getOptionLabel,
-              setInputValue,
-              setIsOpen,
-              setHighlightedIndex,
-            }}
-          />
+          <LensContext.Provider value={lens}>
+            <List<IItemData<T>>
+              ref={listRef}
+              height={dynamicHeight}
+              width='100%'
+              overscanCount={10}
+              innerElementType={LensList}
+              children={MemoizedRow}
+              itemSize={itemHeight}
+              itemCount={filteredOptions.length}
+              itemData={{
+                filteredOptions,
+                highlightedIndex,
+                renderOption,
+                onSelect: handleSelect,
+                getOptionLabel,
+                setInputValue,
+                setIsOpen,
+                setHighlightedIndex,
+              }}
+            />
+          </LensContext.Provider>
         </div>
       )}
     </div>

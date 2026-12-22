@@ -1,5 +1,8 @@
 .autocompleteContainer {
   position: relative;
+}
+
+.searchFieldContainer {
   container-type: inline-size;
 }
 
@@ -94,16 +97,54 @@
 }
 
 .autocompleteDropdown {
+  --glass-glow: color-mix(in srgb, var(--highlight) 18%, transparent);
+  --glass-shine: rgb(255 255 255 / 16%);
+  --glass-shadow: rgb(7 7 20 / 30%);
+  --lens-tint: 177 169 255;
+  --selected-text: #fff;
+
   position: absolute;
   top: calc(100% + 0.25rem);
   left: 50%;
   transform: translateX(-50%);
-  width: max(100%, min(24rem, 100vw - 2 * var(--gutter)));
+  /* cqi is the header's width, or the viewport's outside the header. Safari on
+     iPhone Duo can lay out the header narrower than the viewport. */
+  width: max(100%, min(24rem, 100cqi - 2 * var(--gutter)));
   padding: 0.25rem;
-  background-color: var(--surface);
-  border: 1px solid var(--highlight);
-  border-radius: 8px;
+  background:
+    linear-gradient(160deg, rgb(193 204 255 / 14%), transparent 65%) border-box,
+    var(--glass-bg);
+  border: 1px solid color-mix(in srgb, var(--highlight) 65%, transparent);
+  border-radius: 1.125rem;
+  box-shadow:
+    inset 0 1px 0 var(--glass-shine),
+    inset 0 0 8px var(--glass-glow),
+    0 4px 12px var(--glass-shadow);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
   z-index: 1;
+}
+
+.lens {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  border-radius: 0.875rem;
+  background:
+    radial-gradient(ellipse at 15% 0%, rgb(255 255 255 / 34%), transparent 65%),
+    radial-gradient(
+      ellipse at 85% 110%,
+      rgb(var(--lens-tint) / 48%),
+      transparent 65%
+    ),
+    rgb(var(--lens-tint) / 23%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 62%),
+    inset 0 -1px 0 rgb(255 255 255 / 27%),
+    inset 0 0 0 1px rgb(255 255 255 / 18%),
+    inset 0 0 6px rgb(255 255 255 / 12%);
+  pointer-events: none;
 }
 
 .option {
@@ -138,6 +179,14 @@
 
   .dotOffline {
     background-color: var(--red-light);
+  }
+
+  .autocompleteDropdown {
+    --glass-glow: transparent;
+    --glass-shine: rgb(255 255 255 / 70%);
+    --glass-shadow: rgb(41 44 75 / 12%);
+    --lens-tint: 255 255 255;
+    --selected-text: var(--accent-dark);
   }
 }
 

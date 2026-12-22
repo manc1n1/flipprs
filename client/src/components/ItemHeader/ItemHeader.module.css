@@ -185,9 +185,9 @@
     );
     width: 100vw;
     z-index: -1;
-    background: var(--header-glass-bg);
-    -webkit-backdrop-filter: var(--header-glass-filter);
-    backdrop-filter: var(--header-glass-filter);
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: var(--glass-filter);
+    backdrop-filter: var(--glass-filter);
     pointer-events: none;
   }
 
@@ -256,9 +256,9 @@
     left: calc(-1 * var(--gutter) - var(--sticky-shift, 0px));
     width: 100vw;
     z-index: -1;
-    background: var(--header-glass-bg);
-    -webkit-backdrop-filter: var(--header-glass-filter);
-    backdrop-filter: var(--header-glass-filter);
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: var(--glass-filter);
+    backdrop-filter: var(--glass-filter);
     box-shadow: 0 4px 12px rgb(0 0 0 / 10%);
     pointer-events: none;
   }

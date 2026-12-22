@@ -3,6 +3,8 @@
   top: 0;
   z-index: 999;
   height: var(--header-height);
+  /* Lets the search dropdown size itself to the header. */
+  container-type: inline-size;
   /* iOS Safari tints the status bar from this element's own background. Without
      one it samples pixels once and keeps the old color when the theme changes. */
   background-color: color-mix(in srgb, var(--page-bg) 1%, transparent);
@@ -19,9 +21,9 @@
      shifted from its edge. useStickyShift sets --sticky-shift. */
   width: 100vw;
   z-index: -1;
-  background: var(--header-glass-bg);
-  -webkit-backdrop-filter: var(--header-glass-filter);
-  backdrop-filter: var(--header-glass-filter);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
   pointer-events: none;
 }
 
