@@ -8,10 +8,6 @@
   font-size: 1.25rem;
 }
 
-.chipText {
-  transform: translateY(1px);
-}
-
 .positive {
   color: var(--green-dark);
   background: color-mix(in srgb, var(--green-dark) 10%, transparent);

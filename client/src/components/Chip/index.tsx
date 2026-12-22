@@ -8,7 +8,7 @@ export function Chip({ value }: { value: number }) {
 
   return (
     <div className={`${styles.chip} ${variant}`}>
-      <span className={styles.chipText}>
+      <span>
         {value > 0 ? '+' : ''}
         {formatCompactNumber(value)}%
       </span>

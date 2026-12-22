@@ -47,9 +47,7 @@ export default function BuySellPressureBar({
               className={styles.volumeTooltip}
               style={{ left: `${tooltipLeft}%` }}
             >
-              <div className={styles.volumeTooltipText}>
-                {hoveredVolume.toLocaleString()}
-              </div>
+              <div>{hoveredVolume.toLocaleString()}</div>
             </div>
           )}
 

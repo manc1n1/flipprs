@@ -108,7 +108,6 @@
 .rangeLabel {
   display: grid;
   place-items: center;
-  padding-top: 2px;
   color: color-mix(in srgb, currentColor 80%, transparent);
   border-radius: 999px;
   pointer-events: none;
