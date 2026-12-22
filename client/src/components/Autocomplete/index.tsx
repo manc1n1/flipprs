@@ -13,6 +13,8 @@ import {
 import { FixedSizeList as List } from 'react-window';
 import { Command } from 'lucide-react';
 
+import { LensContext } from './lensContext';
+import { LensList } from './LensList';
 import { type IItemData, MemoizedRow } from '@/components/Row';
 import WikiImage from '@/components/WikiImage';
 import { LoadingStatus, Skeleton } from '@/components/Skeleton';
@@ -114,6 +116,15 @@ export const Autocomplete = forwardRef<
 
   const visibleCount = Math.min(filteredOptions.length, 5);
   const dynamicHeight = visibleCount * itemHeight;
+
+  const lens = useMemo(
+    () => ({
+      index: highlightedIndex,
+      count: filteredOptions.length,
+      height: itemHeight,
+    }),
+    [highlightedIndex, filteredOptions.length, itemHeight],
+  );
 
   useClickOutside(containerRef, () => setIsOpen(false));
 
@@ -234,25 +245,28 @@ export const Autocomplete = forwardRef<
       </div>
       {isOpen && filteredOptions.length > 0 && (
         <div className={styles.autocompleteDropdown}>
-          <List<IItemData<T>>
-            ref={listRef}
-            height={dynamicHeight}
-            width='100%'
-            overscanCount={10}
-            children={MemoizedRow}
-            itemSize={itemHeight}
-            itemCount={filteredOptions.length}
-            itemData={{
-              filteredOptions,
-              highlightedIndex,
-              renderOption,
-              onSelect: handleSelect,
-              getOptionLabel,
-              setInputValue,
-              setIsOpen,
-              setHighlightedIndex,
-            }}
-          />
+          <LensContext.Provider value={lens}>
+            <List<IItemData<T>>
+              ref={listRef}
+              height={dynamicHeight}
+              width='100%'
+              overscanCount={10}
+              innerElementType={LensList}
+              children={MemoizedRow}
+              itemSize={itemHeight}
+              itemCount={filteredOptions.length}
+              itemData={{
+                filteredOptions,
+                highlightedIndex,
+                renderOption,
+                onSelect: handleSelect,
+                getOptionLabel,
+                setInputValue,
+                setIsOpen,
+                setHighlightedIndex,
+              }}
+            />
+          </LensContext.Provider>
         </div>
       )}
     </div>

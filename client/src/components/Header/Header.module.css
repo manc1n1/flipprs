@@ -21,9 +21,9 @@
      shifted from its edge. useStickyShift sets --sticky-shift. */
   width: 100vw;
   z-index: -1;
-  background: var(--header-glass-bg);
-  -webkit-backdrop-filter: var(--header-glass-filter);
-  backdrop-filter: var(--header-glass-filter);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
   pointer-events: none;
 }
 

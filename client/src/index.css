@@ -65,8 +65,8 @@
   --page-bg: var(--bg-dark);
   --surface: var(--accent-dark);
   --highlight: var(--purple-dark);
-  --header-glass-bg: color-mix(in srgb, var(--page-bg) 85%, transparent);
-  --header-glass-filter: blur(12px);
+  --glass-bg: color-mix(in srgb, var(--page-bg) 85%, transparent);
+  --glass-filter: blur(12px);
   color: var(--text-dark);
   background-color: var(--page-bg);
 
