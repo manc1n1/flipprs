@@ -20,7 +20,12 @@ import {
   UTCTimestamp,
   WhitespaceData,
 } from 'lightweight-charts';
-import { motion } from 'framer-motion';
+import {
+  motion,
+  useReducedMotion,
+  useSpring,
+  useTransform,
+} from 'framer-motion';
 
 import { browserLocale } from '@/utils/formatters';
 
@@ -40,6 +45,10 @@ export interface IChartProps {
   historyData: AreaData<UTCTimestamp>[];
   historyVolume: HistogramData<UTCTimestamp>[];
 }
+
+const HEAD_SPRING = { stiffness: 620, damping: 42, mass: 0.8 };
+const TAIL_SPRING = { stiffness: 310, damping: 21, mass: 0.85 };
+const POP_SPRING = { stiffness: 540, damping: 22, mass: 0.75 };
 
 function getChartXAxis(range: Exclude<TTIME_RANGE_KEY, 'MAX'>): number {
   const seconds = RANGE_TO_SECONDS[range];
@@ -91,6 +100,27 @@ export const Chart = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi>(null);
   const tooltipRef = useRef<HTMLDivElement>(null);
+  const tooltipContentRef = useRef<HTMLDivElement>(null);
+  const tooltipSizeRef = useRef({ width: 1, height: 1 });
+  const tooltipVisibleRef = useRef(false);
+
+  const reduced = useReducedMotion();
+  const headX = useSpring(0, HEAD_SPRING);
+  const headY = useSpring(0, HEAD_SPRING);
+  const tailX = useSpring(headX, TAIL_SPRING);
+  const tailY = useSpring(headY, TAIL_SPRING);
+  const pop = useSpring(1, POP_SPRING);
+  const lensTransform = useTransform(() => {
+    if (reduced) return 'none';
+    const { width, height } = tooltipSizeRef.current;
+    const goo = (lag: number, size: number) =>
+      Math.tanh((lag / size) * 1.25) * 0.95 * 0.4;
+    const gx = goo(headX.get() - tailX.get(), width);
+    const gy = goo(headY.get() - tailY.get(), height);
+    const scaleX = 1 + Math.abs(gx) - Math.abs(gy) * 0.22;
+    const scaleY = 1 + Math.abs(gy) - Math.abs(gx) * 0.22;
+    return `translate(${(-gx * width) / 2}px, ${(-gy * height) / 2}px) scale(${scaleX}, ${scaleY})`;
+  });
 
   const seriesRef = useRef<ISeriesApi<
     'Area',
@@ -578,6 +608,7 @@ export const Chart = ({
     const container = containerRef.current;
     const chart = chartRef.current;
     const tooltip = tooltipRef.current;
+    const content = tooltipContentRef.current;
 
     const buySeries = seriesRef.current;
     const sellSeries = sellSeriesRef.current;
@@ -585,7 +616,7 @@ export const Chart = ({
     const lowVolSeries = lowVolRef.current;
     const totalVolSeries = totalVolRef.current;
 
-    if (!container || !chart || !tooltip || !buySeries) return;
+    if (!container || !chart || !tooltip || !content || !buySeries) return;
 
     const handleCrosshairMove = (param: MouseEventParams<Time>) => {
       if (
@@ -597,6 +628,7 @@ export const Chart = ({
         param.point.y > container.clientHeight
       ) {
         tooltip.style.display = 'none';
+        tooltipVisibleRef.current = false;
         return;
       }
 
@@ -622,7 +654,7 @@ export const Chart = ({
 
       const time = timestampFormatter(param.time as UTCTimestamp);
 
-      tooltip.innerHTML = `
+      content.innerHTML = `
       <div class="${styles.tooltipDate}">${time}</div>
 
       <div class="${styles.tooltipRow}">
@@ -663,6 +695,7 @@ export const Chart = ({
 
       const tooltipWidth = tooltip.offsetWidth;
       const tooltipHeight = tooltip.offsetHeight;
+      tooltipSizeRef.current = { width: tooltipWidth, height: tooltipHeight };
 
       const margin = 12;
       const edgePadding = 36;
@@ -681,16 +714,39 @@ export const Chart = ({
       left = Math.max(edgePadding, left);
       top = Math.max(edgePadding, top);
 
-      tooltip.style.left = `${left}px`;
-      tooltip.style.top = `${top}px`;
+      if (!tooltipVisibleRef.current || reduced) {
+        headX.jump(left);
+        headY.jump(top);
+        tailX.jump(left);
+        tailY.jump(top);
+        if (!tooltipVisibleRef.current && !reduced) {
+          pop.jump(0.85);
+          pop.set(1);
+        }
+      } else {
+        headX.set(left);
+        headY.set(top);
+      }
+      tooltipVisibleRef.current = true;
     };
 
     chart.subscribeCrosshairMove(handleCrosshairMove);
 
     return () => {
       chart.unsubscribeCrosshairMove(handleCrosshairMove);
+      tooltipVisibleRef.current = false;
     };
-  }, [hasData, range, showAdvancedChart]);
+  }, [
+    hasData,
+    range,
+    showAdvancedChart,
+    reduced,
+    headX,
+    headY,
+    tailX,
+    tailY,
+    pop,
+  ]);
 
   useEffect(() => {
     const handleResize = () => {
@@ -734,10 +790,21 @@ export const Chart = ({
       ref={containerRef}
       className={styles.chart}
     >
-      <div
+      <motion.div
         ref={tooltipRef}
         className={styles.tooltip}
-      />
+        style={{ x: headX, y: headY, scale: pop }}
+      >
+        <motion.span
+          aria-hidden='true'
+          className={styles.tooltipLens}
+          style={{ transform: lensTransform }}
+        />
+        <div
+          ref={tooltipContentRef}
+          className={styles.tooltipContent}
+        />
+      </motion.div>
     </div>
   );
 };
