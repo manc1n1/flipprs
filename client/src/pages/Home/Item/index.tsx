@@ -236,6 +236,16 @@ const Item = ({ itemId }: { itemId: number }) => {
     return getPriceChangeSummary(item, rangeSeries);
   }, [chartData, item, range]);
 
+  const trend = isRangeLoading
+    ? null
+    : !rawPriceChangeSummary || rawPriceChangeSummary.valueChange === 0
+      ? 'flat'
+      : rawPriceChangeSummary.valueChange < 0
+        ? 'down'
+        : 'up';
+  const [shownTrend, setShownTrend] = useState(trend);
+  if (trend && trend !== shownTrend) setShownTrend(trend);
+
   const recentTrades = useMemo(() => {
     if (!recentTradesTimeseries) return [];
 
@@ -336,6 +346,7 @@ const Item = ({ itemId }: { itemId: number }) => {
                   : 'Show separate buy and sell prices'
               }
               className={styles.chartSwitch}
+              data-trend={shownTrend ?? 'pending'}
               disabled={showHistory}
               onClick={() => setShowAdvancedChart((enabled) => !enabled)}
             >
@@ -347,7 +358,18 @@ const Item = ({ itemId }: { itemId: number }) => {
                   {isBuySell ? (
                     <TrendingUpDown size={16} />
                   ) : (
-                    <TrendingUp size={16} />
+                    <motion.span
+                      className={styles.switchIcon}
+                      initial={false}
+                      animate={{ scaleY: shownTrend === 'down' ? -1 : 1 }}
+                      transition={
+                        reduceMotion
+                          ? { duration: 0 }
+                          : { type: 'spring', stiffness: 420, damping: 26 }
+                      }
+                    >
+                      <TrendingUp size={16} />
+                    </motion.span>
                   )}
                 </span>
               </span>
