@@ -183,53 +183,55 @@ export const Autocomplete = forwardRef<
       ref={containerRef}
       className={styles.autocompleteContainer}
     >
-      <label className={styles.searchField}>
-        <input
-          ref={inputRef}
-          className={styles.autocompleteInput}
-          data-autocomplete-input
-          type='text'
-          name='search'
-          aria-label='Search items'
-          aria-keyshortcuts={searchShortcut.ariaKeys}
-          value={inputValue}
-          placeholder={placeholder}
-          onChange={(e) => {
-            const val = e.target.value;
-            setInputValue(val);
-            setIsOpen(false);
-            setHighlightedIndex(-1);
-            updateFilteredOptions(val);
-          }}
-          onFocus={() => {
-            if (filteredOptions.length > 0) {
-              setIsOpen(true);
-            }
-          }}
-          onKeyDown={handleKeyDown}
-        />
-        <span className={styles.itemCount}>
-          {!inputValue && (
-            <kbd
-              className={styles.shortcut}
-              aria-hidden='true'
-            >
-              {searchShortcut.modifier === 'command' ? (
-                <Command className={styles.shortcutIcon} />
-              ) : (
-                searchShortcut.modifier
-              )}
-              <span>K</span>
-            </kbd>
-          )}
-          {itemCount.length !== 1 && (
-            <span className={styles.count}>{itemCount.length} items</span>
-          )}
-          <span
-            className={options.length > 0 ? styles.dot : styles.dotOffline}
+      <div className={styles.searchFieldContainer}>
+        <label className={styles.searchField}>
+          <input
+            ref={inputRef}
+            className={styles.autocompleteInput}
+            data-autocomplete-input
+            type='text'
+            name='search'
+            aria-label='Search items'
+            aria-keyshortcuts={searchShortcut.ariaKeys}
+            value={inputValue}
+            placeholder={placeholder}
+            onChange={(e) => {
+              const val = e.target.value;
+              setInputValue(val);
+              setIsOpen(false);
+              setHighlightedIndex(-1);
+              updateFilteredOptions(val);
+            }}
+            onFocus={() => {
+              if (filteredOptions.length > 0) {
+                setIsOpen(true);
+              }
+            }}
+            onKeyDown={handleKeyDown}
           />
-        </span>
-      </label>
+          <span className={styles.itemCount}>
+            {!inputValue && (
+              <kbd
+                className={styles.shortcut}
+                aria-hidden='true'
+              >
+                {searchShortcut.modifier === 'command' ? (
+                  <Command className={styles.shortcutIcon} />
+                ) : (
+                  searchShortcut.modifier
+                )}
+                <span>K</span>
+              </kbd>
+            )}
+            {itemCount.length !== 1 && (
+              <span className={styles.count}>{itemCount.length} items</span>
+            )}
+            <span
+              className={options.length > 0 ? styles.dot : styles.dotOffline}
+            />
+          </span>
+        </label>
+      </div>
       {isOpen && filteredOptions.length > 0 && (
         <div className={styles.autocompleteDropdown}>
           <List<IItemData<T>>

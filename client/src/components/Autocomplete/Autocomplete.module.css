@@ -1,5 +1,8 @@
 .autocompleteContainer {
   position: relative;
+}
+
+.searchFieldContainer {
   container-type: inline-size;
 }
 
@@ -98,7 +101,9 @@
   top: calc(100% + 0.25rem);
   left: 50%;
   transform: translateX(-50%);
-  width: max(100%, min(24rem, 100vw - 2 * var(--gutter)));
+  /* cqi is the header's width, or the viewport's outside the header. Safari on
+     iPhone Duo can lay out the header narrower than the viewport. */
+  width: max(100%, min(24rem, 100cqi - 2 * var(--gutter)));
   padding: 0.25rem;
   background-color: var(--surface);
   border: 1px solid var(--highlight);
