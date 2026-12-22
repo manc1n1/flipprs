@@ -1,9 +1,25 @@
 .autocompleteContainer {
+  --glass-glow: color-mix(in srgb, var(--highlight) 18%, transparent);
+  --glass-shine: rgb(255 255 255 / 16%);
+  --glass-shadow: rgb(7 7 20 / 30%);
+  --lens-tint: 177 169 255;
+  --selected-text: #fff;
+  --glass-border: color-mix(in srgb, var(--highlight) 65%, transparent);
+
   position: relative;
 }
 
 .searchFieldContainer {
   container-type: inline-size;
+}
+
+.searchField,
+.autocompleteDropdown {
+  background:
+    linear-gradient(160deg, rgb(193 204 255 / 14%), transparent 65%) border-box,
+    var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
 }
 
 .searchField {
@@ -13,14 +29,23 @@
   min-height: var(--control-size);
   padding-inline: 0.75rem;
   gap: 0.5rem;
-  background-color: var(--page-bg);
-  border: 1px solid currentColor;
+  border: 1px solid color-mix(in srgb, currentColor 65%, transparent);
   border-radius: 2rem;
-  transition: border-color 0.2s ease;
+  box-shadow:
+    inset 0 1px 0 var(--glass-shine),
+    inset 0 0 8px transparent,
+    0 4px 12px var(--glass-shadow);
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .searchField:focus-within {
-  border-color: var(--highlight);
+  border-color: var(--glass-border);
+  box-shadow:
+    inset 0 1px 0 var(--glass-shine),
+    inset 0 0 8px var(--glass-glow),
+    0 4px 12px var(--glass-shadow);
 }
 
 .autocompleteInput {
@@ -97,12 +122,6 @@
 }
 
 .autocompleteDropdown {
-  --glass-glow: color-mix(in srgb, var(--highlight) 18%, transparent);
-  --glass-shine: rgb(255 255 255 / 16%);
-  --glass-shadow: rgb(7 7 20 / 30%);
-  --lens-tint: 177 169 255;
-  --selected-text: #fff;
-
   position: absolute;
   top: calc(100% + 0.25rem);
   left: 50%;
@@ -111,17 +130,12 @@
      iPhone Duo can lay out the header narrower than the viewport. */
   width: max(100%, min(24rem, 100cqi - 2 * var(--gutter)));
   padding: 0.25rem;
-  background:
-    linear-gradient(160deg, rgb(193 204 255 / 14%), transparent 65%) border-box,
-    var(--glass-bg);
-  border: 1px solid color-mix(in srgb, var(--highlight) 65%, transparent);
+  border: 1px solid var(--glass-border);
   border-radius: 1.125rem;
   box-shadow:
     inset 0 1px 0 var(--glass-shine),
     inset 0 0 8px var(--glass-glow),
     0 4px 12px var(--glass-shadow);
-  -webkit-backdrop-filter: var(--glass-filter);
-  backdrop-filter: var(--glass-filter);
   z-index: 1;
 }
 
@@ -181,7 +195,7 @@
     background-color: var(--red-light);
   }
 
-  .autocompleteDropdown {
+  .autocompleteContainer {
     --glass-glow: transparent;
     --glass-shine: rgb(255 255 255 / 70%);
     --glass-shadow: rgb(41 44 75 / 12%);
