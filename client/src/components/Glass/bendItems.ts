@@ -1,7 +1,7 @@
 import type { MotionValue } from 'framer-motion';
 
 import { drawIcon, drawImage, drawText } from './paint';
-import { startGlass, type GlassLayer } from './refract';
+import { startGlass, type PaintGlass } from './refract';
 
 const BENDING = 0.005;
 
@@ -32,46 +32,38 @@ export function bendItems(
   let cut = new Set<HTMLElement | SVGElement>();
   let stop: (() => void) | null = null;
 
-  const layer: GlassLayer = {
-    paint: (context) => {
-      const area = glass.getBoundingClientRect();
-      const color = getComputedStyle(glass).getPropertyValue('--selected-text');
-      const behind = new Set<HTMLElement | SVGElement>();
+  const paint: PaintGlass = (context) => {
+    const area = glass.getBoundingClientRect();
+    const color = getComputedStyle(glass).getPropertyValue('--selected-text');
+    const behind = new Set<HTMLElement | SVGElement>();
 
-      for (const item of list.children) {
-        if (item === glass) continue;
-        const box = item.getBoundingClientRect();
-        if (
-          box.left >= area.right ||
-          box.right <= area.left ||
-          box.top >= area.bottom ||
-          box.bottom <= area.top
-        )
-          continue;
+    for (const item of list.children) {
+      if (item === glass) continue;
+      const box = item.getBoundingClientRect();
+      if (
+        box.left >= area.right ||
+        box.right <= area.left ||
+        box.top >= area.bottom ||
+        box.bottom <= area.top
+      )
+        continue;
 
-        for (const part of item.querySelectorAll<HTMLElement | SVGSVGElement>(
-          'img, svg, span',
-        )) {
-          if (part instanceof HTMLImageElement) drawImage(context, part);
-          else if (part instanceof SVGSVGElement)
-            drawIcon(context, part, color);
-          else drawText(context, part, color);
-          behind.add(part);
-        }
+      for (const part of item.querySelectorAll<HTMLElement | SVGSVGElement>(
+        'img, svg, span',
+      )) {
+        if (part instanceof HTMLImageElement) drawImage(context, part);
+        else if (part instanceof SVGSVGElement) drawIcon(context, part, color);
+        else drawText(context, part, color);
+        behind.add(part);
       }
+    }
 
-      const radius = parseFloat(getComputedStyle(glass).borderTopLeftRadius);
-      const rx = (radius * area.width) / glass.offsetWidth;
-      const ry = (radius * area.height) / glass.offsetHeight;
-      for (const part of cut) if (!behind.has(part)) part.style.clipPath = '';
-      for (const part of behind) cutOut(part, area, rx, ry);
-      cut = behind;
-    },
-    bend: () => ({ x: 0, y: 0 }),
-    curve: ({ width, height }) => {
-      const distance = Math.min(width, height) * -0.05;
-      return { x: distance, y: distance };
-    },
+    const radius = parseFloat(getComputedStyle(glass).borderTopLeftRadius);
+    const rx = (radius * area.width) / glass.offsetWidth;
+    const ry = (radius * area.height) / glass.offsetHeight;
+    for (const part of cut) if (!behind.has(part)) part.style.clipPath = '';
+    for (const part of behind) cutOut(part, area, rx, ry);
+    cut = behind;
   };
 
   function rest() {
@@ -85,7 +77,10 @@ export function bendItems(
   function update(value: number) {
     if (value > BENDING && !stop) {
       glass.dataset.bending = '';
-      stop = startGlass(canvas, [layer], () => bend.get(), true);
+      stop = startGlass(canvas, paint, {
+        getStrength: () => bend.get(),
+        seeThrough: true,
+      });
     } else if (value <= BENDING && stop) {
       rest();
     }

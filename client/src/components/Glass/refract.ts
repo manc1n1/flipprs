@@ -1,45 +1,42 @@
 import { cancelFrame, frame } from 'framer-motion';
 
-type Size = { width: number; height: number };
+import { DEFAULT_SHAPE, drawLens, type GlassShape, type Lens } from './lens';
 
-export type GlassLayer = {
-  paint: (context: CanvasRenderingContext2D) => void | false;
-  bend: (glass: Size) => { x: number; y: number };
-  curve?: GlassLayer['bend'];
-  blur?: number;
+export type PaintGlass = (context: CanvasRenderingContext2D) => void;
+
+type Options = {
+  getStrength?: () => number;
+  seeThrough?: boolean;
+  shape?: Partial<GlassShape>;
 };
 
-export function zoom(x: number, y = x): GlassLayer['bend'] {
-  return ({ width, height }) => ({
-    x: (width * (1 - 1 / x)) / 2,
-    y: (height * (1 - 1 / y)) / 2,
-  });
-}
-
-const RIM = 0.22;
-const MAX_RIM = 14;
-
-const pictures: HTMLCanvasElement[] = [];
-const small = document.createElement('canvas');
+let picture: HTMLCanvasElement | undefined;
 
 function createPicture() {
-  const picture = document.createElement('canvas');
-  picture.hidden = true;
-  document.body.append(picture);
-  return picture;
+  const canvas = document.createElement('canvas');
+  canvas.hidden = true;
+  document.body.append(canvas);
+  return canvas;
 }
 
 export function startGlass(
   canvas: HTMLCanvasElement,
-  layers: GlassLayer[],
-  getStrength = () => 1,
-  seeThrough = false,
+  paint: PaintGlass,
+  { getStrength = () => 1, seeThrough = false, shape }: Options = {},
 ) {
   const radius = parseFloat(
     getComputedStyle(canvas.parentElement!).borderTopLeftRadius,
   );
+  const fullShape = { ...DEFAULT_SHAPE, ...shape };
   const draw = () =>
-    refract(canvas, layers, radius, Math.max(0, getStrength()), seeThrough);
+    refract(
+      canvas,
+      paint,
+      radius,
+      Math.max(0, getStrength()),
+      seeThrough,
+      fullShape,
+    );
   draw();
   frame.postRender(draw, true);
   return () => cancelFrame(draw);
@@ -50,33 +47,19 @@ function resize(canvas: HTMLCanvasElement, width: number, height: number) {
   if (canvas.height !== height) canvas.height = height;
 }
 
-function soften(picture: HTMLCanvasElement, radius: number) {
-  const context = picture.getContext('2d');
-  const smallContext = small.getContext('2d');
-  if (!context || !smallContext || radius <= 1) return;
-
-  const { width, height } = picture;
-  resize(small, Math.ceil(width / radius), Math.ceil(height / radius));
-  smallContext.clearRect(0, 0, small.width, small.height);
-  smallContext.imageSmoothingQuality = 'high';
-  smallContext.drawImage(picture, 0, 0, small.width, small.height);
-
-  context.setTransform(1, 0, 0, 1, 0, 0);
-  context.clearRect(0, 0, width, height);
-  context.imageSmoothingQuality = 'high';
-  context.drawImage(small, 0, 0, width, height);
-}
-
 function refract(
   canvas: HTMLCanvasElement,
-  layers: GlassLayer[],
+  paint: PaintGlass,
   radius: number,
   strength: number,
   seeThrough: boolean,
+  shape: GlassShape,
 ) {
   const context = canvas.getContext('2d');
   const glass = canvas.parentElement;
-  if (!context || !glass) return;
+  picture ??= createPicture();
+  const source = picture.getContext('2d');
+  if (!context || !source || !glass) return;
   const width = glass.offsetWidth;
   const height = glass.offsetHeight;
   const box = glass.getBoundingClientRect();
@@ -96,71 +79,41 @@ function refract(
     `scale(${1 / scaleX}, ${1 / scaleY}) ` +
     `translate(${left / ratio - box.left}px, ${top / ratio - box.top}px)`;
 
-  const drawn = layers.flatMap(({ paint, bend, curve, blur = 0 }, index) => {
-    const scale = strength * ratio;
-    const middle = bend({ width, height });
-    const edge = curve?.({ width, height }) ?? { x: 0, y: 0 };
-    const cropAt = (progress: number) => {
-      const amount = 1 - (1 - progress) ** 2;
-      const peak = 4 * progress * (1 - progress);
-      return {
-        x: (middle.x * amount + edge.x * peak) * scale,
-        y: (middle.y * amount + edge.y * peak) * scale,
-      };
-    };
-    const padX = Math.ceil(Math.max(0, -middle.x, -edge.x) * scale);
-    const padY = Math.ceil(Math.max(0, -middle.y, -edge.y) * scale);
+  const marginFor = (length: number, zoom: number) =>
+    Math.ceil(Math.max(0, (length / 2) * (1 / zoom - 1)));
+  const marginX = marginFor(pixelWidth, shape.zoom[0]);
+  const marginY = marginFor(pixelHeight, shape.zoom[1]);
+  resize(picture, pixelWidth + marginX * 2, pixelHeight + marginY * 2);
+  source.resetTransform();
+  source.clearRect(0, 0, picture.width, picture.height);
+  if (!seeThrough) {
+    source.fillStyle = getComputedStyle(glass).backgroundColor;
+    source.fillRect(0, 0, picture.width, picture.height);
+  }
+  source.setTransform(ratio, 0, 0, ratio, marginX - left, marginY - top);
+  paint(source);
 
-    const picture = (pictures[index] ??= createPicture());
-    const source = picture.getContext('2d');
-    if (!source) return [];
-    resize(picture, pixelWidth + padX * 2, pixelHeight + padY * 2);
-    source.setTransform(1, 0, 0, 1, 0, 0);
-    source.clearRect(0, 0, picture.width, picture.height);
-    source.setTransform(ratio, 0, 0, ratio, padX - left, padY - top);
-    if (paint(source) === false) return [];
-    soften(picture, blur * strength * ratio);
-    return [{ picture, cropAt, padX, padY }];
-  });
-
-  const rim = Math.min(MAX_RIM, Math.min(width, height) * RIM);
-  const steps = Math.ceil(rim * ratio);
-  for (let step = 0; step <= steps; step++) {
-    const progress = step / steps;
-    const inset = rim * progress;
-
-    const snap = seeThrough && step > 0 ? Math.round : (value: number) => value;
-    const insetX = inset * scaleX * ratio;
-    const insetY = inset * scaleY * ratio;
-    const x = snap(box.left * ratio - left + insetX);
-    const y = snap(box.top * ratio - top + insetY);
-    const right = snap(box.right * ratio - left - insetX);
-    const bottom = snap(box.bottom * ratio - top - insetY);
-    const corner = Math.max(0, Math.min(radius, width / 2, height / 2) - inset);
-
-    context.save();
-    context.resetTransform();
-    context.beginPath();
-    context.roundRect(x, y, right - x, bottom - y, {
-      x: corner * scaleX * ratio,
-      y: corner * scaleY * ratio,
-    });
-    context.clip();
-    if (seeThrough) context.clearRect(0, 0, pixelWidth, pixelHeight);
-    for (const { picture, cropAt, padX, padY } of drawn) {
-      const crop = cropAt(progress);
-      context.drawImage(
-        picture,
-        padX + crop.x,
-        padY + crop.y,
-        pixelWidth - crop.x * 2,
-        pixelHeight - crop.y * 2,
-        0,
-        0,
-        pixelWidth,
-        pixelHeight,
-      );
-    }
-    context.restore();
+  context.clearRect(0, 0, pixelWidth, pixelHeight);
+  const lens: Lens = {
+    width: pixelWidth,
+    height: pixelHeight,
+    margin: [marginX, marginY],
+    center: [
+      ((box.left + box.right) / 2) * ratio - left,
+      ((box.top + box.bottom) / 2) * ratio - top,
+    ],
+    scale: [scaleX * ratio, scaleY * ratio],
+    size: [width, height],
+    radius,
+    strength,
+    shape,
+  };
+  try {
+    if (drawLens(context, picture, lens)) return;
+    context.drawImage(picture, -marginX, -marginY);
+  } catch {
+    context.drawImage(picture, -marginX, -marginY);
+    picture.remove();
+    picture = undefined;
   }
 }

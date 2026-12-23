@@ -9,15 +9,17 @@ import {
 } from 'framer-motion';
 
 import Glass from '@/components/Glass';
-import { startGlass, zoom, type GlassLayer } from '@/components/Glass/refract';
+import type { GlassShape } from '@/components/Glass/lens';
+import { startGlass, type PaintGlass } from '@/components/Glass/refract';
 
-import { paintLabels, paintNeighbors, paintTrack } from './paint';
+import { fillPill, paintLabels, paintNeighbors, paintTrack } from './paint';
 import type { GlassSliderMotion } from './useGlassSlider';
 
 type Props = {
   track: RefObject<HTMLDivElement | null>;
   motion: GlassSliderMotion;
   count: number;
+  variant?: keyof typeof SHAPES;
   size: number;
   className?: string;
   style?: MotionStyle;
@@ -25,6 +27,16 @@ type Props = {
   magnified?: ReactNode;
   children?: ReactNode;
 };
+
+const SHAPES = {
+  labels: { axes: [1, 0] },
+  switch: {
+    rim: 0.3,
+    profile: 3.2,
+    dispersion: 0,
+    zoom: [0.87, 0.78],
+  },
+} satisfies Record<string, Partial<GlassShape>>;
 
 const LIFTED = 0.005;
 
@@ -35,6 +47,7 @@ export default function GlassSlider({
   motion: { position, lift },
   count,
   size,
+  variant = 'labels',
   className = '',
   style,
   icon,
@@ -55,31 +68,20 @@ export default function GlassSlider({
     sliders.add(element);
     let stop: (() => void) | null = null;
 
-    const layers: GlassLayer[] = [
-      {
-        paint: (context) => paintTrack(context, element, glass.parentElement!),
-        bend: zoom(1, 0.77),
-      },
-      {
-        paint: (context) =>
-          paintNeighbors(
-            context,
-            [...sliders].filter((slider) => slider !== element),
-            glass,
-          ),
-        bend: zoom(0.88),
-        blur: 1.5,
-      },
-      {
-        paint: (context) => paintLabels(context, element),
-        bend: zoom(1.12),
-        curve: zoom(0.95, 0.78),
-      },
-    ];
+    const paint: PaintGlass = (context) => {
+      const others = [...sliders].filter((slider) => slider !== element);
+      if (variant === 'switch') fillPill(context, element);
+      else paintTrack(context, element, glass.parentElement!);
+      paintNeighbors(context, others, glass);
+      paintLabels(context, element);
+    };
 
     function update(value: number) {
       if (value > LIFTED && !stop) {
-        stop = startGlass(glass!, layers, () => lift.get());
+        stop = startGlass(glass!, paint, {
+          getStrength: () => lift.get(),
+          shape: SHAPES[variant],
+        });
       } else if (value <= LIFTED && stop) {
         stop();
         stop = null;
@@ -94,7 +96,7 @@ export default function GlassSlider({
       stop?.();
       sliders.delete(element);
     };
-  }, [lift, track]);
+  }, [lift, track, variant]);
 
   return (
     <motion.div

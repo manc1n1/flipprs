@@ -89,6 +89,7 @@ export default function ChartSwitch({
         motion={lens}
         count={2}
         size={LENS_SIZE}
+        variant='switch'
         className={styles.switchTrack}
         style={{ '--on': on } as MotionStyle}
         icon={

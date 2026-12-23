@@ -11,6 +11,7 @@ function Icon({ src, alt }: { src: string; alt: string }) {
   const [status, setStatus] = useState<'pending' | 'loaded' | 'failed'>(
     'pending',
   );
+  const [cors, setCors] = useState(true);
 
   return (
     <div className={styles.frame}>
@@ -22,13 +23,15 @@ function Icon({ src, alt }: { src: string; alt: string }) {
         />
       ) : (
         <img
+          key={String(cors)}
+          crossOrigin={cors ? 'anonymous' : undefined}
           className={styles.img}
           loading='lazy'
           decoding='async'
           src={src}
           alt={alt}
           onLoad={() => setStatus('loaded')}
-          onError={() => setStatus('failed')}
+          onError={() => (cors ? setCors(false) : setStatus('failed'))}
           style={{ opacity: status === 'loaded' ? 1 : 0 }}
         />
       )}
