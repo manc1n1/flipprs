@@ -83,6 +83,7 @@ export default function GlassSlider({
       } else if (value <= LIFTED && stop) {
         stop();
         stop = null;
+        glass!.width = 0;
       }
     }
 
