@@ -30,46 +30,38 @@
   user-select: none;
 }
 
-/* Keep all six time ranges on one continuous glass bar. */
-.timestepContainer {
-  --glass-edge: rgb(214 222 255 / 18%);
-  --glass-shadow: rgb(7 7 20 / 30%);
-
-  position: relative;
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
+.rangeMenu {
+  flex: 1 1 16.5rem;
+  min-width: 0;
+  border-radius: 999px;
+  cursor: pointer;
   touch-action: pan-y pinch-zoom;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
-  flex: 1 1 16.5rem;
-  min-width: 0;
-  padding: 0.25rem;
-  border-radius: 999px;
-  background:
-    linear-gradient(160deg, rgb(193 204 255 / 14%), transparent 65%),
-    color-mix(in srgb, var(--surface) 74%, transparent);
-  box-shadow:
-    inset 0 0 0 1px var(--glass-edge),
-    inset 0 1px 0 rgb(255 255 255 / 16%),
-    0 4px 12px var(--glass-shadow);
-  -webkit-backdrop-filter: blur(20px) saturate(165%);
-  backdrop-filter: blur(20px) saturate(165%);
 }
 
-/* Size the lens to the first grid cell so each 100% step spans one range. */
-.rangeLens {
-  --lens-radius: 999px;
-  --lens-shadow: 0 2px 5px var(--glass-shadow);
+.rangeTrack {
+  --lens-height: var(--control-size, 2.75rem);
+  --track-pad: 0.25rem;
+}
 
-  grid-area: 1 / 1 / 2 / 2;
+.rangeTrack,
+.magnifiedRanges {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+}
+
+.magnifiedRanges {
+  height: 100%;
+  padding: var(--track-pad);
 }
 
 .rangeButton {
   position: relative;
   display: grid;
-  min-height: var(--control-size, 2.75rem);
+  min-height: var(--lens-height);
 }
 
 .controlInput {
@@ -79,30 +71,19 @@
   height: 100%;
   margin: 0;
   opacity: 0;
-  cursor: pointer;
+  cursor: inherit;
 }
 
 .rangeLabel {
   display: grid;
   place-items: center;
-  color: color-mix(in srgb, currentColor 80%, transparent);
   border-radius: 999px;
   pointer-events: none;
-}
-
-.rangeButton[data-highlighted] .rangeLabel {
-  color: var(--selected-text);
-}
-
-.timestepContainer[data-sliding],
-.timestepContainer[data-sliding] .controlInput {
-  cursor: grabbing;
 }
 
 .chartSwitch {
   display: flex;
   align-items: center;
-  gap: 0.625rem;
   min-height: var(--control-size, 2.75rem);
   padding: 0;
   border: none;
@@ -111,59 +92,58 @@
   color: inherit;
   font: inherit;
   cursor: pointer;
+  touch-action: pan-y pinch-zoom;
+  -webkit-touch-callout: none;
 }
 
 .switchTrack {
-  display: flex;
-  align-items: center;
-  width: 3.25rem;
-  height: 2rem;
-  padding: 0.1875rem;
-  border-radius: inherit;
-  background: color-mix(in srgb, currentColor 33%, transparent);
-}
+  --lens-height: 1.375rem;
+  --track-pad: 0.125rem;
+  --grow-x: 0.57;
+  --grow-y: 0.6;
+  --on-color: var(--green-dark);
+  --track-fill: color-mix(
+    in srgb,
+    var(--on-color) clamp(0%, var(--on) * 100%, 100%),
+    color-mix(in srgb, currentColor 27%, var(--page-bg))
+  );
 
-.switchThumb {
-  display: grid;
-  place-items: center;
-  width: 1.625rem;
+  width: 3.5rem;
   height: 1.625rem;
-  border-radius: 50%;
-  background: var(--accent-dark);
-  color: var(--green-dark);
-  box-shadow: 0 1px 3px rgb(0 0 0 / 22%);
 }
 
 .switchIcon {
   display: grid;
 }
 
+.chartSwitch svg {
+  display: block;
+  color: var(--green-dark);
+}
+
 .chartSwitch:is([data-trend='pending'], [data-trend='flat']):not(
     [aria-checked='true']
   )
-  .switchThumb {
-  color: currentColor;
+  svg {
+  color: inherit;
 }
 
-.chartSwitch[data-trend='down']:not([aria-checked='true']) .switchThumb {
+.chartSwitch[data-trend='down']:not([aria-checked='true']) svg {
   color: var(--red-dark);
-}
-
-.chartSwitch[aria-checked='true'] .switchTrack {
-  background: var(--green-dark);
-}
-
-.chartSwitch[aria-checked='true'] .switchThumb {
-  transform: translateX(1.25rem);
 }
 
 .chartSwitch:disabled {
   opacity: 0.45;
 }
 
-.controlInput:disabled,
+.rangeMenu[aria-busy='true'],
 .chartSwitch:disabled {
   cursor: default;
+}
+
+.rangeMenu:not([aria-busy='true']):active,
+.chartSwitch:enabled:active {
+  cursor: grabbing;
 }
 
 .controlInput:focus-visible + .rangeLabel,
@@ -173,23 +153,16 @@
 }
 
 @media (prefers-color-scheme: light) {
-  .timestepContainer {
-    --glass-edge: rgb(76 79 105 / 17%);
-    --glass-shadow: rgb(41 44 75 / 12%);
-    background-color: rgb(164 175 203 / 26%);
+  .switchTrack {
+    --on-color: var(--green-light);
   }
 
-  .switchThumb {
-    background: var(--accent-light);
+  .chartSwitch svg {
     color: var(--green-light);
   }
 
-  .chartSwitch[data-trend='down']:not([aria-checked='true']) .switchThumb {
+  .chartSwitch[data-trend='down']:not([aria-checked='true']) svg {
     color: var(--red-light);
-  }
-
-  .chartSwitch[aria-checked='true'] .switchTrack {
-    background: var(--green-light);
   }
 }
 
@@ -200,48 +173,8 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .timestepContainer:not([data-sliding])
-    .controlInput:enabled:hover
-    + .rangeLabel {
+  .controlInput:enabled:not(:checked):hover + .rangeLabel {
     color: var(--selected-text);
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .rangeLens::before {
-    transition: transform 260ms cubic-bezier(0.2, 1.5, 0.4, 1);
-  }
-
-  .timestepContainer:not([data-sliding]):has(.controlInput:enabled:active)
-    .rangeLens::before {
-    transform: scale(1.12, 1.08);
-  }
-
-  .rangeLabel {
-    transition: color 160ms;
-  }
-
-  .switchTrack {
-    transition: background-color 180ms;
-  }
-
-  .switchThumb {
-    transition:
-      transform 200ms ease,
-      color 240ms ease;
-  }
-}
-
-@media (forced-colors: active) {
-  .rangeButton[data-highlighted] .rangeLabel,
-  .switchTrack {
-    outline: 2px solid Highlight;
-    outline-offset: -2px;
-  }
-
-  .switchThumb {
-    background: ButtonText;
-    color: ButtonFace;
   }
 }
 
