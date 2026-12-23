@@ -4,11 +4,11 @@ import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { AreaData, HistogramData, UTCTimestamp } from 'lightweight-charts';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { TrendingUp, TrendingUpDown } from 'lucide-react';
 
 import { LoadingStatus } from '@/components/Skeleton';
 import ItemSkeleton, { ChartSkeleton, PressureSkeleton } from './ItemSkeleton';
 import TimeRangeMenu from './TimeRangeMenu';
+import ChartSwitch from './ChartSwitch';
 import ItemHeader from '@/components/ItemHeader';
 import { Chart } from '@/components/Chart';
 import ItemDetails from '@/components/ItemDetails';
@@ -329,51 +329,19 @@ const Item = ({ itemId }: { itemId: number }) => {
           </div>
           <div className={styles.chartControls}>
             <TimeRangeMenu
-              key={itemId}
+              key={`range-${itemId}`}
               range={range}
               loading={isRangeLoading}
               onChange={setRange}
             />
 
-            <button
-              type='button'
-              role='switch'
-              aria-label='Buy / Sell chart'
-              aria-checked={isBuySell}
-              title={
-                showHistory
-                  ? 'MAX history only includes price'
-                  : 'Show separate buy and sell prices'
-              }
-              className={styles.chartSwitch}
-              data-trend={shownTrend ?? 'pending'}
+            <ChartSwitch
+              key={`switch-${itemId}`}
+              checked={isBuySell}
               disabled={showHistory}
-              onClick={() => setShowAdvancedChart((enabled) => !enabled)}
-            >
-              <span
-                className={styles.switchTrack}
-                aria-hidden='true'
-              >
-                <span className={styles.switchThumb}>
-                  {isBuySell ? (
-                    <TrendingUpDown size={16} />
-                  ) : (
-                    <motion.span
-                      className={styles.switchIcon}
-                      initial={false}
-                      animate={{ scaleY: shownTrend === 'down' ? -1 : 1 }}
-                      transition={
-                        reduceMotion
-                          ? { duration: 0 }
-                          : { type: 'spring', stiffness: 420, damping: 26 }
-                      }
-                    >
-                      <TrendingUp size={16} />
-                    </motion.span>
-                  )}
-                </span>
-              </span>
-            </button>
+              trend={shownTrend}
+              onChange={setShowAdvancedChart}
+            />
           </div>
           {!showHistory &&
             (loadingTs ? (

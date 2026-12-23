@@ -1,0 +1,216 @@
+.track {
+  /* Set --lens-height and --track-pad on the element using this. Optionally
+     set --track-fill for the color and --grow-x/y for the lifted size. */
+  --track-color: var(
+    --track-fill,
+    color-mix(in srgb, currentColor 27%, var(--page-bg))
+  );
+  --glass-bg: color-mix(in srgb, var(--page-bg) 93%, var(--selected-text));
+
+  /* 100cqw is the track's content width, which the lens travels along. These
+     resolve on the track's children, where cqw refers to the track. */
+  --track-width: calc(100cqw + 2 * var(--track-pad));
+  --track-height: calc(var(--lens-height) + 2 * var(--track-pad));
+  --center: calc(
+    var(--track-pad) + (var(--size) / 2 + var(--position) * var(--step)) *
+      100cqw
+  );
+  --width: calc(
+    var(--size) * 100cqw *
+      (1 + var(--lift) * var(--grow-x, 0.5) + var(--stretch) * 0.18)
+  );
+  --height: calc(
+    var(--lens-height) *
+      (1 + var(--lift) * var(--grow-y, 0.44) - var(--stretch) * 0.08)
+  );
+  --left: calc(var(--center) - var(--width) / 2);
+
+  container-type: inline-size;
+  position: relative;
+  padding: var(--track-pad);
+  border-radius: 999px;
+  background: var(--track-color);
+}
+
+/* The lens. At rest a solid layer covers the glass; lifting clears it. */
+.lens {
+  /* How far each side of the lens hangs past the end of the track. */
+  --over-left: max(0px, -1 * var(--left));
+  --over-right: max(0px, var(--left) + var(--width) - var(--track-width));
+
+  /* The rim bends the track's color up around the side it enters from. That
+     flare closes as the side passes the end of the track. */
+  --flare: calc(var(--width) * 0.14);
+  --flare-left: max(0px, var(--flare) - 3 * var(--over-left));
+  --flare-right: max(0px, var(--flare) - 3 * var(--over-right));
+
+  /* The track looks thinner through the glass. */
+  --bar-height: calc(var(--track-height) * 0.77);
+  --slot-height: calc((var(--height) - var(--bar-height)) / 2 - 1px);
+
+  position: absolute;
+  z-index: 2;
+  top: calc(50% - var(--height) / 2);
+  left: var(--left);
+  width: var(--width);
+  height: var(--height);
+  overflow: hidden;
+  border-radius: 999px;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / calc(var(--lift) * var(--edge-alpha, 0.42))),
+    0 3px 10px 1px rgb(0 0 0 / calc(var(--lift) * var(--shadow-alpha, 0.3)));
+  pointer-events: none;
+}
+
+.refraction,
+.solid,
+.icon,
+.rim,
+.rim::before,
+.rim::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+/* Frost over while turning solid. The spread keeps the blur from fading out
+   the lens's own edge. */
+.refraction {
+  border-radius: 0;
+  background: var(--glass-bg);
+  box-shadow: 0 0 0 1rem var(--glass-bg);
+  filter: blur(calc(clamp(0, 1 - var(--lift), 1) * 5px));
+}
+
+.refraction::before,
+.refraction::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  background: var(--track-color);
+}
+
+.refraction::before {
+  left: 0;
+  width: calc(var(--flare-left) * 2);
+}
+
+.refraction::after {
+  right: 0;
+  width: calc(var(--flare-right) * 2);
+}
+
+.bar {
+  position: absolute;
+  z-index: 1;
+  top: calc(50% - var(--bar-height) / 2);
+  left: calc(1px - var(--left));
+  width: calc(var(--track-width) - 2px);
+  height: var(--bar-height);
+  border-radius: 999px;
+  background: var(--track-color);
+}
+
+/* The gaps above and below the track, closed off by the flares. */
+.slot {
+  position: absolute;
+  z-index: 1;
+  top: 1px;
+  right: var(--flare-right);
+  left: var(--flare-left);
+  height: var(--slot-height);
+  border-radius: calc(var(--flare) * 1.5) calc(var(--flare) * 1.5)
+    calc(var(--flare) * 0.4) calc(var(--flare) * 0.4) / 75% 75% 25% 25%;
+  background: var(--glass-bg);
+}
+
+.slot + .slot {
+  top: auto;
+  bottom: 1px;
+  transform: scaleY(-1);
+}
+
+.solid {
+  background: var(--surface);
+  opacity: calc(1 - var(--lift) * 1.05);
+}
+
+.magnified {
+  position: absolute;
+  top: calc(50% - var(--track-height) / 2);
+  left: calc(-1 * var(--left));
+  width: var(--track-width);
+  height: var(--track-height);
+  color: var(--selected-text);
+  transform: scale(calc(1 + var(--lift) * 0.12));
+  transform-origin: var(--center) 50%;
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  opacity: calc(1 - var(--lift) * 1.6);
+}
+
+.rim {
+  opacity: var(--lift);
+}
+
+/* Shade inside the upper edge. */
+.rim::before {
+  content: '';
+  box-shadow: inset 0 calc(var(--height) * 0.22) calc(var(--height) * 0.26)
+    calc(var(--height) * 0.02) rgb(0 0 0 / var(--shade-alpha, 0.36));
+}
+
+/* A hairline highlight that picks up the track's color where they overlap. */
+.rim::after {
+  --tint: color-mix(in srgb, var(--track-color) 60%, white);
+  --clear: color-mix(in srgb, var(--glass-bg) 65%, white);
+  --track-end: calc(var(--track-width) - var(--left));
+
+  content: '';
+  padding: 0.75px;
+  background: linear-gradient(
+    90deg,
+    var(--clear) calc(var(--over-left) - 4px),
+    var(--tint) calc(var(--over-left) + 6px),
+    var(--tint) calc(var(--track-end) - 10px),
+    var(--clear) calc(var(--track-end) + 6px)
+  );
+  /* Fade the sides, and cut out everything inside the padding. */
+  mask:
+    linear-gradient(#000, rgb(0 0 0 / 40%) 35% 65%, #000) intersect,
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+
+@media (prefers-color-scheme: light) {
+  .track {
+    --edge-alpha: 0.14;
+    --shadow-alpha: 0.16;
+    --shade-alpha: 0.12;
+    --glass-bg: color-mix(in srgb, var(--page-bg) 70%, white);
+  }
+}
+
+@media (forced-colors: active) {
+  .track {
+    outline: 1px solid ButtonText;
+  }
+
+  .lens {
+    forced-color-adjust: none;
+  }
+
+  .solid {
+    background: Highlight;
+    opacity: 1;
+  }
+
+  .magnified,
+  .icon,
+  .icon svg {
+    color: HighlightText;
+  }
+}
