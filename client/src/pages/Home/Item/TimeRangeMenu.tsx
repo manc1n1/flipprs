@@ -3,6 +3,7 @@ import styles from './Item.module.css';
 import { useId, useRef } from 'react';
 
 import GlassSlider from '@/components/GlassSlider';
+import { GLASS_LABEL } from '@/components/GlassSlider/paint';
 import { useGlassSlider } from '@/components/GlassSlider/useGlassSlider';
 
 import type { TTIME_RANGE_KEY } from '@/types/chart';
@@ -81,7 +82,12 @@ export default function TimeRangeMenu({ range, loading, onChange }: Props) {
               onChange={() => onChange(key)}
               disabled={loading && key !== range}
             />
-            <span className={styles.rangeLabel}>{key}</span>
+            <span
+              className={styles.rangeLabel}
+              {...GLASS_LABEL}
+            >
+              {key}
+            </span>
           </label>
         ))}
       </GlassSlider>

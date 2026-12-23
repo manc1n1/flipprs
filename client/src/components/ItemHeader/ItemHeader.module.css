@@ -186,9 +186,9 @@
     );
     width: 100vw;
     z-index: -1;
-    background: var(--glass-bg);
-    -webkit-backdrop-filter: var(--glass-filter);
-    backdrop-filter: var(--glass-filter);
+    background: var(--frost-bg);
+    -webkit-backdrop-filter: var(--frost-filter);
+    backdrop-filter: var(--frost-filter);
     pointer-events: none;
   }
 
@@ -198,7 +198,7 @@
   }
 
   :root:has(.container[data-docked]) {
-    --header-glass-display: none;
+    --header-frost-display: none;
   }
 
   .favouriteMotionButton {
@@ -260,9 +260,9 @@
     left: calc(-1 * var(--gutter) - var(--sticky-shift, 0px));
     width: 100vw;
     z-index: -1;
-    background: var(--glass-bg);
-    -webkit-backdrop-filter: var(--glass-filter);
-    backdrop-filter: var(--glass-filter);
+    background: var(--frost-bg);
+    -webkit-backdrop-filter: var(--frost-filter);
+    backdrop-filter: var(--frost-filter);
     box-shadow: 0 4px 12px rgb(0 0 0 / 10%);
     pointer-events: none;
   }
@@ -273,7 +273,7 @@
   }
 
   :root:has(.container[data-scrolled][data-docked]) {
-    --header-glass-display: none;
+    --header-frost-display: none;
   }
 
   .container[data-scrolled] .item,

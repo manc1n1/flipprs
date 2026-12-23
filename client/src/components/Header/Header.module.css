@@ -13,7 +13,7 @@
 /* A docked item header hides this layer and draws one sheet behind both. */
 .header::before {
   content: '';
-  display: var(--header-glass-display, block);
+  display: var(--header-frost-display, block);
   position: absolute;
   inset: 0 auto calc(-1 * var(--nav-height, 0px))
     calc(-1 * var(--sticky-shift, 0px));
@@ -21,9 +21,9 @@
      shifted from its edge. useStickyShift sets --sticky-shift. */
   width: 100vw;
   z-index: -1;
-  background: var(--glass-bg);
-  -webkit-backdrop-filter: var(--glass-filter);
-  backdrop-filter: var(--glass-filter);
+  background: var(--frost-bg);
+  -webkit-backdrop-filter: var(--frost-filter);
+  backdrop-filter: var(--frost-filter);
   pointer-events: none;
 }
 
@@ -93,10 +93,14 @@
   text-decoration: none;
   border-radius: 0.875rem;
   font-size: 1.5rem;
-  -webkit-tap-highlight-color: transparent;
-  user-select: none;
   /* Without this, iOS delays the click to check for a double tap. */
   touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  /* Holding a link shouldn't preview it or lift it off the menu. */
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
 }
 
 .navItem[data-highlighted] {
@@ -142,7 +146,7 @@
     width: max-content;
   }
 
-  .navLens {
+  .navHighlight {
     grid-area: 1 / 1 / 2 / 2;
   }
 

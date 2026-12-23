@@ -18,6 +18,7 @@
 
   touch-action: pan-y pinch-zoom;
   cursor: grab;
+  -webkit-user-select: none;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
 }

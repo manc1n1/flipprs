@@ -2,6 +2,14 @@
   display: flex;
   cursor: pointer;
   touch-action: pan-y;
+  /* Holding a row shouldn't select its text or lift its picture. */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.option img {
+  -webkit-user-drag: none;
 }
 
 .optionHighlighted {

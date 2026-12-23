@@ -1,0 +1,92 @@
+.glass {
+  position: absolute;
+  background: var(--glass-bg);
+  pointer-events: none;
+}
+
+.shadow,
+.canvas,
+.surface,
+.surface::before,
+.contents,
+.rim {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.shadow,
+.surface,
+.rim {
+  opacity: var(--lift, 1);
+}
+
+.shadow {
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / var(--glass-edge-alpha)),
+    0 3px 10px 1px rgb(0 0 0 / var(--glass-shadow-alpha));
+  will-change: transform;
+}
+
+.canvas {
+  width: 100%;
+  height: 100%;
+  transform-origin: 0 0;
+}
+
+.surface {
+  container-type: size;
+  background: var(--glass-tint);
+}
+
+.surface::before {
+  content: '';
+  box-shadow: inset 0 min(22cqmin, 0.75rem) min(26cqmin, 0.875rem)
+    min(2cqmin, 1px) rgb(0 0 0 / var(--glass-shade-alpha));
+}
+
+.contents {
+  overflow: hidden;
+}
+
+.rim {
+  padding: 0.75px;
+  background: var(--glass-rim);
+  mask: var(--glass-rim-mask);
+}
+
+.highlight {
+  top: 0;
+  left: 0;
+  width: 100%;
+  border-radius: 0.875rem;
+  background: none;
+}
+
+.highlight > * {
+  inset: 1px;
+}
+
+.highlight > .canvas {
+  inset: 0;
+  z-index: 1;
+}
+
+.highlight:not([data-bending]) > .canvas {
+  visibility: hidden;
+}
+
+.highlight.highlight[data-bending] ~ * {
+  color: inherit;
+}
+
+.highlight > .shadow {
+  box-shadow: 0 0 0 1px rgb(0 0 0 / var(--glass-edge-alpha));
+}
+
+@media (forced-colors: active) {
+  .canvas,
+  .surface {
+    display: none;
+  }
+}

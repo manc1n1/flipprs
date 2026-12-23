@@ -12,8 +12,8 @@ import {
 import { FixedSizeList as List } from 'react-window';
 import { Command, X } from 'lucide-react';
 
-import { LensContext } from './lensContext';
-import { LensList } from './LensList';
+import { HighlightContext } from './highlightContext';
+import { HighlightList } from './HighlightList';
 import { type IItemData, MemoizedRow } from '@/components/Row';
 import WikiImage from '@/components/WikiImage';
 import { LoadingStatus, Skeleton } from '@/components/Skeleton';
@@ -125,7 +125,7 @@ export const Autocomplete = forwardRef<
   const visibleCount = Math.min(filteredOptions.length, 5);
   const dynamicHeight = visibleCount * itemHeight;
 
-  const lens = useMemo(
+  const highlight = useMemo(
     () => ({
       index: highlightedIndex,
       count: filteredOptions.length,
@@ -275,13 +275,13 @@ export const Autocomplete = forwardRef<
       </div>
       {active && isOpen && filteredOptions.length > 0 && (
         <div className={styles.autocompleteDropdown}>
-          <LensContext.Provider value={lens}>
+          <HighlightContext.Provider value={highlight}>
             <List<IItemData<T>>
               ref={listRef}
               height={dynamicHeight}
               width='100%'
               overscanCount={10}
-              innerElementType={LensList}
+              innerElementType={HighlightList}
               children={MemoizedRow}
               itemSize={itemHeight}
               itemCount={filteredOptions.length}
@@ -296,7 +296,7 @@ export const Autocomplete = forwardRef<
                 setHighlightedIndex,
               }}
             />
-          </LensContext.Provider>
+          </HighlightContext.Provider>
         </div>
       )}
     </div>
