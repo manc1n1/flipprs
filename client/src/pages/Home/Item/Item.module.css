@@ -98,6 +98,7 @@
 
 .switchTrack {
   --glass-height: 1.375rem;
+  --glass-rim: rgb(255 255 255 / 14%);
   --track-pad: 0.125rem;
   --grow-x: 0.57;
   --grow-y: 0.6;

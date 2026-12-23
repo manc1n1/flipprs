@@ -30,7 +30,7 @@ import {
 } from 'framer-motion';
 
 import Glass from '@/components/Glass';
-import { startGlass, type GlassLayer } from '@/components/Glass/refract';
+import { startGlass, type PaintGlass } from '@/components/Glass/refract';
 
 import { OVERHANG, placeTooltip, type Side } from './placeTooltip';
 
@@ -667,21 +667,13 @@ export const Chart = ({
     let pointer = { x: 0, y: 0 };
     let stopGlass = () => {};
 
-    const layers: GlassLayer[] = [
-      {
-        paint: (context) => {
-          for (const layer of chartElement.querySelectorAll('canvas')) {
-            if (!layer.width || !layer.height) continue;
-            const { left, top, width, height } = layer.getBoundingClientRect();
-            context.drawImage(layer, left, top, width, height);
-          }
-        },
-        bend: ({ width, height }) => {
-          const bend = Math.min(10, Math.min(width, height) * 0.09);
-          return { x: bend, y: bend };
-        },
-      },
-    ];
+    const paint: PaintGlass = (context) => {
+      for (const layer of chartElement.querySelectorAll('canvas')) {
+        if (!layer.width || !layer.height) continue;
+        const { left, top, width, height } = layer.getBoundingClientRect();
+        context.drawImage(layer, left, top, width, height);
+      }
+    };
 
     const handleCrosshairMove = (param: MouseEventParams<Time>) => {
       if (
@@ -807,7 +799,7 @@ export const Chart = ({
         anchorX.set(left);
         headY.set(top);
       }
-      if (!tooltipVisibleRef.current) stopGlass = startGlass(lens, layers);
+      if (!tooltipVisibleRef.current) stopGlass = startGlass(lens, paint);
       tooltipVisibleRef.current = true;
     };
 

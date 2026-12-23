@@ -56,8 +56,6 @@
   width: var(--track-width);
   height: var(--track-height);
   color: var(--selected-text);
-  transform: scale(calc(1 + var(--lift) * 0.12));
-  transform-origin: var(--center) 50%;
 }
 
 .magnified,
