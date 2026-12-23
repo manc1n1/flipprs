@@ -17,15 +17,22 @@ import {
   MouseEventParams,
   TickMarkType,
   Time,
+  TrackingModeExitMode,
   UTCTimestamp,
   WhitespaceData,
 } from 'lightweight-charts';
 import {
   motion,
   useReducedMotion,
+  useMotionValue,
   useSpring,
   useTransform,
 } from 'framer-motion';
+
+import Glass from '@/components/Glass';
+import { startGlass, type GlassLayer } from '@/components/Glass/refract';
+
+import { OVERHANG, placeTooltip, type Side } from './placeTooltip';
 
 import { browserLocale } from '@/utils/formatters';
 
@@ -71,6 +78,24 @@ function timestampFormatter(timestamp: UTCTimestamp) {
   });
 }
 
+function splitTimestamp(timestamp: UTCTimestamp) {
+  const date = new Date(timestamp * 1000);
+  const isCurrentYear = date.getFullYear() === new Date().getFullYear();
+
+  return {
+    day: date.toLocaleDateString(browserLocale, {
+      year: isCurrentYear ? undefined : 'numeric',
+      weekday: isCurrentYear ? 'short' : undefined,
+      month: 'short',
+      day: 'numeric',
+    }),
+    time: date.toLocaleTimeString(browserLocale, {
+      hour: 'numeric',
+      minute: '2-digit',
+    }),
+  };
+}
+
 function formatNumber(value: number | undefined) {
   if (value == null || Number.isNaN(value)) return '-';
 
@@ -100,12 +125,21 @@ export const Chart = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi>(null);
   const tooltipRef = useRef<HTMLDivElement>(null);
+  const lensRef = useRef<HTMLCanvasElement>(null);
   const tooltipContentRef = useRef<HTMLDivElement>(null);
   const tooltipSizeRef = useRef({ width: 1, height: 1 });
   const tooltipVisibleRef = useRef(false);
 
   const reduced = useReducedMotion();
-  const headX = useSpring(0, HEAD_SPRING);
+  const anchorX = useMotionValue(0);
+  const slideX = useSpring(0, HEAD_SPRING);
+  const headX = useTransform(() => {
+    const x = anchorX.get() + slideX.get();
+    // Sliding can overshoot, which must not widen the page.
+    const chartWidth = containerRef.current?.clientWidth ?? 0;
+    const { width } = tooltipSizeRef.current;
+    return Math.min(x, Math.max(anchorX.get(), chartWidth + OVERHANG - width));
+  });
   const headY = useSpring(0, HEAD_SPRING);
   const tailX = useSpring(headX, TAIL_SPRING);
   const tailY = useSpring(headY, TAIL_SPRING);
@@ -117,9 +151,15 @@ export const Chart = ({
       Math.tanh((lag / size) * 1.25) * 0.95 * 0.4;
     const gx = goo(headX.get() - tailX.get(), width);
     const gy = goo(headY.get() - tailY.get(), height);
-    const scaleX = 1 + Math.abs(gx) - Math.abs(gy) * 0.22;
+    const chartWidth = containerRef.current?.clientWidth ?? 0;
+    const left = headX.get();
+    // Don't trail past the chart, which could make the page scroll sideways.
+    const room = gx > 0 ? left : chartWidth - left - width;
+    const stretchX = Math.min(Math.abs(gx), Math.max(0, room) / width);
+    const scaleX = 1 + stretchX - Math.abs(gy) * 0.22;
     const scaleY = 1 + Math.abs(gy) - Math.abs(gx) * 0.22;
-    return `translate(${(-gx * width) / 2}px, ${(-gy * height) / 2}px) scale(${scaleX}, ${scaleY})`;
+    const shiftX = (-Math.sign(gx) * stretchX * width) / 2;
+    return `translate(${shiftX}px, ${(-gy * height) / 2}px) scale(${scaleX}, ${scaleY})`;
   });
 
   const seriesRef = useRef<ISeriesApi<
@@ -199,6 +239,7 @@ export const Chart = ({
     const styles = getComputedStyle(container);
 
     const chart = createChart(container, {
+      hoveredSeriesOnTop: false,
       layout: {
         background: {
           type: ColorType.Solid,
@@ -278,6 +319,7 @@ export const Chart = ({
           labelBackgroundColor: styles.getPropertyValue('--label-color').trim(),
         },
       },
+      trackingMode: { exitMode: TrackingModeExitMode.OnTouchEnd },
       handleScroll: {
         mouseWheel: false,
         pressedMouseMove: false,
@@ -294,7 +336,7 @@ export const Chart = ({
       height: 300,
     });
 
-    const series = chart.addSeries(AreaSeries, {
+    const sellSeries = chart.addSeries(AreaSeries, {
       lineWidth: 1,
       lastValueVisible: false,
       priceLineVisible: false,
@@ -304,7 +346,7 @@ export const Chart = ({
       crosshairMarkerBorderWidth: 2,
     });
 
-    const sellSeries = chart.addSeries(AreaSeries, {
+    const series = chart.addSeries(AreaSeries, {
       lineWidth: 1,
       lastValueVisible: false,
       priceLineVisible: false,
@@ -609,6 +651,7 @@ export const Chart = ({
     const chart = chartRef.current;
     const tooltip = tooltipRef.current;
     const content = tooltipContentRef.current;
+    const lens = lensRef.current;
 
     const buySeries = seriesRef.current;
     const sellSeries = sellSeriesRef.current;
@@ -616,7 +659,29 @@ export const Chart = ({
     const lowVolSeries = lowVolRef.current;
     const totalVolSeries = totalVolRef.current;
 
-    if (!container || !chart || !tooltip || !content || !buySeries) return;
+    if (!container || !chart || !tooltip || !content || !lens || !buySeries)
+      return;
+
+    const chartElement = chart.chartElement();
+    let side: Side | null = null;
+    let pointer = { x: 0, y: 0 };
+    let stopGlass = () => {};
+
+    const layers: GlassLayer[] = [
+      {
+        paint: (context) => {
+          for (const layer of chartElement.querySelectorAll('canvas')) {
+            if (!layer.width || !layer.height) continue;
+            const { left, top, width, height } = layer.getBoundingClientRect();
+            context.drawImage(layer, left, top, width, height);
+          }
+        },
+        bend: ({ width, height }) => {
+          const bend = Math.min(10, Math.min(width, height) * 0.09);
+          return { x: bend, y: bend };
+        },
+      },
+    ];
 
     const handleCrosshairMove = (param: MouseEventParams<Time>) => {
       if (
@@ -628,7 +693,9 @@ export const Chart = ({
         param.point.y > container.clientHeight
       ) {
         tooltip.style.display = 'none';
+        container.style.cursor = '';
         tooltipVisibleRef.current = false;
+        stopGlass();
         return;
       }
 
@@ -652,14 +719,17 @@ export const Chart = ({
       const sellVolume = getSeriesValue(lowVolumePoint);
       const totalVol = getSeriesValue(totalVolumePoint);
 
-      const time = timestampFormatter(param.time as UTCTimestamp);
+      const { day, time } = splitTimestamp(param.time as UTCTimestamp);
 
       content.innerHTML = `
-      <div class="${styles.tooltipDate}">${time}</div>
+      <div class="${styles.tooltipDate}">
+        <span>${day}</span>
+        <span>${time}</span>
+      </div>
 
       <div class="${styles.tooltipRow}">
         <span>
-          ${showAdvancedChart && range !== 'MAX' ? `Buy price` : `Price`}
+          ${showAdvancedChart && range !== 'MAX' ? `Buy<span class="${styles.wide}"> price</span>` : `Price`}
         </span>
         <strong>${formatNumber(buyPrice)}</strong>
       </div>
@@ -668,17 +738,17 @@ export const Chart = ({
         showAdvancedChart && range !== 'MAX'
           ? `
             <div class="${styles.tooltipRow}">
-              <span>Sell price</span>
+              <span>Sell<span class="${styles.wide}"> price</span></span>
               <strong>${formatNumber(sellPrice)}</strong>
             </div>
 
             <div class="${styles.tooltipRow}">
-              <span>Buy volume</span>
+              <span>Buy vol<span class="${styles.wide}">ume</span></span>
               <strong>${(buyVolume ?? 0 > 0) ? formatNumber(buyVolume ?? 0) : '-'}</strong>
             </div>
 
             <div class="${styles.tooltipRow}">
-              <span>Sell volume</span>
+              <span>Sell vol<span class="${styles.wide}">ume</span></span>
               <strong>${(sellVolume ?? 0 > 0) ? formatNumber(Math.abs(sellVolume ?? 0)) : '-'}</strong>
             </div>
           `
@@ -692,30 +762,36 @@ export const Chart = ({
     `;
 
       tooltip.style.display = 'block';
+      container.style.cursor = 'none';
 
       const tooltipWidth = tooltip.offsetWidth;
       const tooltipHeight = tooltip.offsetHeight;
       tooltipSizeRef.current = { width: tooltipWidth, height: tooltipHeight };
 
-      const margin = 12;
-      const edgePadding = 36;
-
-      let left = param.point.x + margin;
-      let top = param.point.y + margin;
-
-      if (left + tooltipWidth > container.clientWidth - edgePadding) {
-        left = param.point.x - tooltipWidth - margin;
+      if (param.sourceEvent) {
+        pointer = { x: param.sourceEvent.localX, y: param.sourceEvent.localY };
+      } else if (!tooltipVisibleRef.current) {
+        pointer = param.point;
       }
 
-      if (top + tooltipHeight > container.clientHeight - edgePadding) {
-        top = param.point.y - tooltipHeight - margin;
-      }
-
-      left = Math.max(edgePadding, left);
-      top = Math.max(edgePadding, top);
+      const { left, top, ...placement } = placeTooltip({
+        pointer,
+        crosshair: chart.timeScale().timeToCoordinate(param.time) ?? pointer.x,
+        plot: {
+          width: chart.timeScale().width(),
+          height: chart.paneSize().height,
+        },
+        chartWidth: container.clientWidth,
+        size: tooltipSizeRef.current,
+        side: tooltipVisibleRef.current ? side : null,
+        touch: window.matchMedia('(pointer: coarse)').matches,
+      });
+      const switched = side !== placement.side;
+      side = placement.side;
 
       if (!tooltipVisibleRef.current || reduced) {
-        headX.jump(left);
+        anchorX.jump(left);
+        slideX.jump(0);
         headY.jump(top);
         tailX.jump(left);
         tailY.jump(top);
@@ -724,9 +800,14 @@ export const Chart = ({
           pop.set(1);
         }
       } else {
-        headX.set(left);
+        if (switched) {
+          slideX.jump(headX.get() - left);
+          slideX.set(0);
+        }
+        anchorX.set(left);
         headY.set(top);
       }
+      if (!tooltipVisibleRef.current) stopGlass = startGlass(lens, layers);
       tooltipVisibleRef.current = true;
     };
 
@@ -734,6 +815,8 @@ export const Chart = ({
 
     return () => {
       chart.unsubscribeCrosshairMove(handleCrosshairMove);
+      stopGlass();
+      container.style.cursor = '';
       tooltipVisibleRef.current = false;
     };
   }, [
@@ -741,6 +824,8 @@ export const Chart = ({
     range,
     showAdvancedChart,
     reduced,
+    anchorX,
+    slideX,
     headX,
     headY,
     tailX,
@@ -795,8 +880,8 @@ export const Chart = ({
         className={styles.tooltip}
         style={{ x: headX, y: headY, scale: pop }}
       >
-        <motion.span
-          aria-hidden='true'
+        <Glass
+          canvas={lensRef}
           className={styles.tooltipLens}
           style={{ transform: lensTransform }}
         />

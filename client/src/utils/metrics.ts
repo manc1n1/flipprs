@@ -1,6 +1,6 @@
-import { MAX_TAX_RESULT, TAX_RATE } from '@/constants';
-
 import { formatCompactNumber } from './formatters';
+
+import { MAX_TAX_RESULT, TAX_RATE } from '@/constants';
 
 import type { TItem } from '@/types/item';
 

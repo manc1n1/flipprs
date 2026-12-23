@@ -66,8 +66,21 @@
   --surface: var(--accent-dark);
   --highlight: var(--purple-dark);
   --selected-text: #fff;
-  --glass-bg: color-mix(in srgb, var(--page-bg) 85%, transparent);
-  --glass-filter: blur(12px);
+
+  --frost-bg: color-mix(in srgb, var(--page-bg) 85%, transparent);
+  --frost-filter: blur(12px);
+
+  --glass-whiteness: 7%;
+  --glass-tint: rgb(255 255 255 / var(--glass-whiteness));
+  --glass-bg: color-mix(in srgb, white var(--glass-whiteness), var(--page-bg));
+  --glass-rim: rgb(255 255 255 / 38%);
+  --glass-edge-alpha: 0.42;
+  --glass-shadow-alpha: 0.3;
+  --glass-shade-alpha: 0.36;
+  --glass-rim-mask:
+    linear-gradient(#000, rgb(0 0 0 / 40%) 35% 65%, #000) intersect,
+    linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+
   color: var(--text-dark);
   background-color: var(--page-bg);
 
@@ -143,6 +156,12 @@ body::after {
     --surface: var(--accent-light);
     --highlight: var(--yellow-light);
     --selected-text: var(--accent-dark);
+
+    --glass-whiteness: 30%;
+    --glass-edge-alpha: 0.14;
+    --glass-shadow-alpha: 0.16;
+    --glass-shade-alpha: 0.12;
+
     color: var(--text-light);
 
     scrollbar-color: var(--text-light) transparent;

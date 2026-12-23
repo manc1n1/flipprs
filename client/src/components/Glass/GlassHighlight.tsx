@@ -1,16 +1,18 @@
-import styles from './Lens.module.css';
+import styles from './Glass.module.css';
 
-import { useLayoutEffect } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import {
   animate,
-  motion,
   useMotionValue,
   useReducedMotion,
   useSpring,
   useTransform,
 } from 'framer-motion';
 
-export type LensProps = {
+import Glass from '.';
+import { bendItems } from './bendItems';
+
+export type GlassHighlightProps = {
   index: number;
   count: number;
   height: number | string;
@@ -19,17 +21,19 @@ export type LensProps = {
   maxSlide?: number;
 };
 
-export default function Lens({
+export default function GlassHighlight({
   index,
   count,
   height,
   axis = 'y',
   className = '',
   maxSlide = Infinity,
-}: LensProps) {
+}: GlassHighlightProps) {
   const reduced = useReducedMotion();
+  const canvas = useRef<HTMLCanvasElement>(null);
   const position = useMotionValue(index);
   const tail = useSpring(position, { stiffness: 310, damping: 21, mass: 0.85 });
+  const bend = useMotionValue(0);
 
   const transform = useTransform(() => {
     const clamp = (value: number) => Math.max(0, Math.min(count - 1, value));
@@ -44,25 +48,43 @@ export default function Lens({
 
   useLayoutEffect(() => {
     const distance = Math.abs(index - position.get());
-    if (distance === 0) return;
+    const bendTo = (value: number) =>
+      animate(bend, value, { type: 'spring', stiffness: 900, damping: 55 });
+    if (distance === 0) {
+      bendTo(0);
+      return;
+    }
     if (reduced || distance > maxSlide) {
       position.jump(index);
       tail.jump(index);
+      bend.jump(0);
       return;
     }
+    bend.set(Math.max(bend.get(), 0.01));
+    bendTo(1);
+    let arrived = false;
     const animation = animate(position, index, {
       type: 'spring',
       stiffness: 520,
       damping: 38,
       mass: 0.85,
+      onUpdate: (value) => {
+        if (arrived || Math.abs(index - value) >= 0.05) return;
+        arrived = true;
+        bendTo(0);
+      },
     });
     return () => animation.stop();
-  }, [index, maxSlide, position, tail, reduced]);
+  }, [index, maxSlide, position, tail, bend, reduced]);
+
+  useEffect(() => {
+    if (canvas.current) return bendItems(canvas.current, bend);
+  }, [bend]);
 
   return (
-    <motion.div
-      aria-hidden='true'
-      className={`${styles.lens} ${className}`}
+    <Glass
+      canvas={canvas}
+      className={`${styles.highlight} ${className}`}
       style={{ height, transform }}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}

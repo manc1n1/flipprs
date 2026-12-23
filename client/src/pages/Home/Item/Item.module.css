@@ -42,7 +42,7 @@
 }
 
 .rangeTrack {
-  --lens-height: var(--control-size, 2.75rem);
+  --glass-height: var(--control-size, 2.75rem);
   --track-pad: 0.25rem;
 }
 
@@ -61,7 +61,7 @@
 .rangeButton {
   position: relative;
   display: grid;
-  min-height: var(--lens-height);
+  min-height: var(--glass-height);
 }
 
 .controlInput {
@@ -97,7 +97,7 @@
 }
 
 .switchTrack {
-  --lens-height: 1.375rem;
+  --glass-height: 1.375rem;
   --track-pad: 0.125rem;
   --grow-x: 0.57;
   --grow-y: 0.6;

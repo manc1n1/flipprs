@@ -14,7 +14,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Heart, House } from 'lucide-react';
 
 import { Autocomplete, ItemOption } from '@/components/Autocomplete';
-import Lens from '@/components/Lens';
+import GlassHighlight from '@/components/Glass/GlassHighlight';
 import Logo from '@/components/Logo';
 
 import { useSearch } from '@/contexts/search';
@@ -30,7 +30,7 @@ const NAV_ITEMS = [
   { to: '/favourites', label: 'Favourites', icon: Heart, mobileOnly: false },
 ];
 
-const LENS_SLIDE_MS = 250;
+const HIGHLIGHT_SLIDE_MS = 250;
 
 const handOverFocus = (
   from: HTMLInputElement | null,
@@ -159,59 +159,61 @@ const Header = () => {
   const isMenuOpen = isOpen && !isWide;
   const navItems = NAV_ITEMS.filter(({ mobileOnly }) => !isWide || !mobileOnly);
 
-  // Show the lens on the hovered or pressed button, otherwise on the current
+  // Show the highlight on the hovered or pressed button, otherwise on the current
   // page's button. -1 hides it on pages without one.
   const currentNavItem = navItems.findIndex(({ to }) => to === pathname);
-  const lensIndex = navHover ?? currentNavItem;
+  const highlightIndex = navHover ?? currentNavItem;
 
-  const resetLens = () => {
+  const resetHighlight = () => {
     touchStart.current = null;
     setNavHover(null);
   };
 
-  // Mouse: the lens follows the pointer and resets when it leaves the nav.
+  // Mouse: the highlight follows the pointer and resets when it leaves the nav.
   // Touch is ignored here because lifting a finger also fires a leave event,
-  // which would send the lens back before the click arrives.
+  // which would send the highlight back before the click arrives.
   const handleNavEnter = (event: PointerEvent, index: number) => {
     if (event.pointerType !== 'touch') setNavHover(index);
   };
 
   const handleNavLeave = (event: PointerEvent) => {
-    if (event.pointerType !== 'touch') resetLens();
+    if (event.pointerType !== 'touch') resetHighlight();
   };
 
-  // Touch: move the lens as soon as the finger lands.
+  // Touch: move the highlight as soon as the finger lands.
   const handleNavDown = (event: PointerEvent, index: number) => {
     if (event.pointerType !== 'touch') return;
     touchStart.current = event.timeStamp;
     setNavHover(index);
   };
 
-  // Sliding off the button before lifting means no click, so reset the lens.
+  // Sliding off the button before lifting means no click, so reset the highlight.
   const handleNavUp = (event: PointerEvent<HTMLAnchorElement>) => {
     if (event.pointerType !== 'touch') return;
     const released = document.elementFromPoint(event.clientX, event.clientY);
-    if (!event.currentTarget.contains(released)) resetLens();
+    if (!event.currentTarget.contains(released)) resetHighlight();
   };
 
-  // The link changes the page. This closes the open menu and clears the lens
+  // The link changes the page. This closes the open menu and clears the highlight
   // after a touch. A mouse on the wide nav keeps its hover.
   const handleNavClick = (event: MouseEvent, to: string) => {
     if (!isMenuOpen && touchStart.current === null) return;
 
-    // After a touch, keep the menu open until LENS_SLIDE_MS has passed since the
-    // finger landed, so the lens is seen arriving. A mouse or keyboard click has
+    // After a touch, keep the menu open until HIGHLIGHT_SLIDE_MS has passed since the
+    // finger landed, so the highlight is seen arriving. A mouse or keyboard click has
     // no touch start, so it closes the menu right away.
     const elapsed =
       touchStart.current === null
-        ? LENS_SLIDE_MS
+        ? HIGHLIGHT_SLIDE_MS
         : event.timeStamp - touchStart.current;
     const wait =
-      reduced || to === pathname ? 0 : Math.max(0, LENS_SLIDE_MS - elapsed);
+      reduced || to === pathname
+        ? 0
+        : Math.max(0, HIGHLIGHT_SLIDE_MS - elapsed);
 
     setTimeout(() => {
       closeMenu();
-      resetLens();
+      resetHighlight();
     }, wait);
   };
 
@@ -295,11 +297,11 @@ const Header = () => {
             onPointerLeave={handleNavLeave}
           >
             <AnimatePresence>
-              {lensIndex >= 0 && (
-                <Lens
+              {highlightIndex >= 0 && (
+                <GlassHighlight
                   axis={isWide ? 'x' : 'y'}
-                  className={styles.navLens}
-                  index={lensIndex}
+                  className={styles.navHighlight}
+                  index={highlightIndex}
                   count={navItems.length}
                   height='var(--control-size)'
                 />
@@ -309,13 +311,14 @@ const Header = () => {
               <Link
                 key={to}
                 className={styles.navItem}
-                data-highlighted={index === lensIndex || undefined}
+                draggable={false}
+                data-highlighted={index === highlightIndex || undefined}
                 to={to}
                 onClick={(event) => handleNavClick(event, to)}
                 onPointerEnter={(event) => handleNavEnter(event, index)}
                 onPointerDown={(event) => handleNavDown(event, index)}
                 onPointerUp={handleNavUp}
-                onPointerCancel={resetLens}
+                onPointerCancel={resetHighlight}
               >
                 <Icon size={22} />
                 <span>{label}</span>
