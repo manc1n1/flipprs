@@ -167,6 +167,7 @@
     position: sticky;
     top: var(--header-bottom);
     z-index: 4;
+    margin-block: var(--nav-height, 0px) calc(-1 * var(--nav-height, 0px));
   }
 
   .layout {
@@ -232,8 +233,11 @@
     height: var(--compact-height);
     padding-block: 0.5rem;
 
+    margin-top: var(--nav-height, 0px);
     /* Preserve the original space to prevent scroll jumping. */
-    margin-bottom: calc(var(--expanded-height) - var(--compact-height));
+    margin-bottom: calc(
+      var(--expanded-height) - var(--compact-height) - var(--nav-height, 0px)
+    );
   }
 
   .container[data-scrolled] .layout {
