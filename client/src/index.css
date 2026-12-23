@@ -77,6 +77,8 @@
   --glass-edge-alpha: 0.42;
   --glass-shadow-alpha: 0.3;
   --glass-shade-alpha: 0.36;
+  --toast-ink: white;
+  --toast-sheen: 0.16;
   --glass-rim-mask:
     linear-gradient(#000, rgb(0 0 0 / 40%) 35% 65%, #000) intersect,
     linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
@@ -92,8 +94,57 @@
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 
-  .toast {
+  .toast[data-sonner-toast][data-styled='true'] {
     font-family: runescape-bold;
+    border: 0;
+    border-radius: 0.875rem;
+    background:
+      linear-gradient(
+        115deg,
+        rgb(255 255 255 / var(--toast-sheen)),
+        transparent 35% 70%,
+        rgb(255 255 255 / calc(var(--toast-sheen) * 0.6))
+      ),
+      color-mix(
+        in srgb,
+        color-mix(in srgb, currentColor 30%, var(--glass-bg)) 42%,
+        transparent
+      );
+    -webkit-backdrop-filter: blur(5px) saturate(1.7);
+    backdrop-filter: blur(5px) saturate(1.7);
+    box-shadow:
+      0 0 0 1px rgb(0 0 0 / var(--glass-edge-alpha)),
+      0 3px 10px 1px rgb(0 0 0 / var(--glass-shadow-alpha)),
+      inset 0 1px 1px rgb(255 255 255 / 45%),
+      inset 0 -0.5rem 0.75rem -0.5rem rgb(255 255 255 / 35%),
+      inset 0 0.5rem 0.75rem 1px
+        rgb(0 0 0 / calc(var(--glass-shade-alpha) * 0.6));
+
+    &:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: 2px;
+    }
+
+    [data-icon] {
+      color: color-mix(in srgb, currentColor 75%, var(--toast-ink));
+    }
+
+    [data-title] {
+      color: color-mix(in srgb, currentColor 20%, var(--toast-ink));
+    }
+
+    [data-content]::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      padding: 0.75px;
+      border-radius: 0.875rem;
+      background:
+        linear-gradient(color-mix(in srgb, currentColor 35%, transparent) 0 0),
+        var(--glass-rim);
+      mask: var(--glass-rim-mask);
+      pointer-events: none;
+    }
   }
 
   .toast svg {
@@ -161,6 +212,8 @@ body::after {
     --glass-edge-alpha: 0.14;
     --glass-shadow-alpha: 0.16;
     --glass-shade-alpha: 0.12;
+    --toast-ink: black;
+    --toast-sheen: 0.45;
 
     color: var(--text-light);
 

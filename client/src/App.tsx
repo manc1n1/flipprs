@@ -14,6 +14,7 @@ function App() {
       <ClickFX />
       <Toaster
         position={useTopToasts ? 'top-center' : 'bottom-center'}
+        theme='system'
         richColors
         duration={1500}
         toastOptions={{
