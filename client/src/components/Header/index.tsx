@@ -17,6 +17,8 @@ import { Autocomplete, ItemOption } from '@/components/Autocomplete';
 import Lens from '@/components/Lens';
 import Logo from '@/components/Logo';
 
+import { useSearch } from '@/contexts/search';
+
 import { useItemsQuery } from '@/hooks/useItemsQuery';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useStickyShift } from '@/hooks/useStickyShift';
@@ -30,41 +32,54 @@ const NAV_ITEMS = [
 
 const LENS_SLIDE_MS = 250;
 
+const handOverFocus = (
+  from: HTMLInputElement | null,
+  to: HTMLInputElement | null,
+) => {
+  if (!from || !to || document.activeElement !== from) return;
+  const { selectionStart, selectionEnd } = from;
+  to.focus({ preventScroll: true });
+  to.setSelectionRange(selectionStart, selectionEnd);
+};
+
+const getPageSearch = () =>
+  document.querySelector<HTMLInputElement>('main [data-autocomplete-input]');
+
 const Header = () => {
   const [isOpen, setOpen] = useState(false);
-  const [hasScrolledPastThreshold, setHasScrolledPastThreshold] =
-    useState(false);
-  const [isAutocompleteFocused, setIsAutocompleteFocused] = useState(false);
   const [navHover, setNavHover] = useState<number | null>(null);
   const reduced = useReducedMotion();
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const isHomePage = pathname === '/';
-  const showAutocomplete =
-    !isHomePage || hasScrolledPastThreshold || isAutocompleteFocused;
+  const { isDocked, setIsDocked, setIsOpen: setSearchOpen } = useSearch();
+  const showAutocomplete = !isHomePage || isDocked;
   const { data: items = [], isLoading: loadingItems } = useItemsQuery();
   const headerRef = useRef<HTMLElement | null>(null);
   const navRef = useRef<HTMLElement | null>(null);
   const touchStart = useRef<number | null>(null);
   const autocompleteRef = useRef<HTMLInputElement | null>(null);
+  const searchTouched = useRef(false);
 
   useStickyShift(headerRef);
 
   useEffect(() => {
     if (!isHomePage) {
-      setHasScrolledPastThreshold(false);
+      setIsDocked(false);
       return;
     }
 
     const updateSearchVisibility = () => {
-      const search = document.querySelector('main [data-autocomplete-input]');
+      const search = getPageSearch();
       const header = headerRef.current;
       if (!search || !header) return;
 
-      setHasScrolledPastThreshold(
+      const docked =
         search.getBoundingClientRect().bottom <=
-          header.getBoundingClientRect().bottom,
-      );
+        header.getBoundingClientRect().bottom;
+
+      if (!docked) handOverFocus(autocompleteRef.current, search);
+      setIsDocked(docked);
     };
 
     updateSearchVisibility();
@@ -77,7 +92,11 @@ const Header = () => {
       window.removeEventListener('scroll', updateSearchVisibility);
       window.removeEventListener('resize', updateSearchVisibility);
     };
-  }, [isHomePage, loadingItems]);
+  }, [isHomePage, loadingItems, setIsDocked]);
+
+  useLayoutEffect(() => {
+    if (isDocked) handOverFocus(getPageSearch(), autocompleteRef.current);
+  }, [isDocked]);
 
   // Publish the open dropdown's height so sticky content can sit below it.
   useLayoutEffect(() => {
@@ -131,7 +150,8 @@ const Header = () => {
       top: 0,
       behavior: 'smooth',
     });
-  }, [pathname]);
+    setSearchOpen(false);
+  }, [pathname, setSearchOpen]);
 
   const closeMenu = () => setOpen(false);
 
@@ -195,9 +215,25 @@ const Header = () => {
     }, wait);
   };
 
+  // When the keyboard opens, iOS Safari scrolls the page to reveal the input even
+  // though the header is already in view. On the home page that brings the page's
+  // own search back, showing two. Focus it here instead, without scrolling.
+  const handleSearchPointerDown = (event: PointerEvent) => {
+    searchTouched.current = event.pointerType === 'touch';
+  };
+
+  const handleSearchMouseDown = (event: MouseEvent) => {
+    const input = autocompleteRef.current;
+    if (!searchTouched.current || !input) return;
+    if (document.activeElement === input) return;
+    if (!input.closest('label')?.contains(event.target as Node)) return;
+
+    event.preventDefault();
+    input.focus({ preventScroll: true });
+  };
+
   const handleSelect = (item: TSearchItem) => {
     autocompleteRef.current?.blur();
-    setIsAutocompleteFocused(false);
     navigate(`/item/${item.id}`);
   };
 
@@ -236,11 +272,9 @@ const Header = () => {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.3 }}
-            onFocusCapture={() => {
-              closeMenu();
-              setIsAutocompleteFocused(true);
-            }}
-            onBlurCapture={() => setIsAutocompleteFocused(false)}
+            onPointerDown={handleSearchPointerDown}
+            onMouseDown={handleSearchMouseDown}
+            onFocusCapture={closeMenu}
           >
             <Autocomplete
               ref={autocompleteRef}
