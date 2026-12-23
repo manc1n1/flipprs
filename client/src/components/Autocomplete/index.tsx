@@ -8,16 +8,17 @@ import {
   useImperativeHandle,
   useMemo,
   useRef,
-  useState,
 } from 'react';
 import { FixedSizeList as List } from 'react-window';
-import { Command } from 'lucide-react';
+import { Command, X } from 'lucide-react';
 
 import { LensContext } from './lensContext';
 import { LensList } from './LensList';
 import { type IItemData, MemoizedRow } from '@/components/Row';
 import WikiImage from '@/components/WikiImage';
 import { LoadingStatus, Skeleton } from '@/components/Skeleton';
+
+import { useSearch } from '@/contexts/search';
 
 import { useClickOutside } from '@/hooks/useClickOutside';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
@@ -41,6 +42,7 @@ export function ItemOption({ item }: { item: TSearchItem }) {
 
 interface IAutocompleteProps<T extends TSearchItem> {
   loading?: boolean;
+  active?: boolean;
   options: T[];
   renderOption: (option: T) => React.ReactNode;
   getOptionLabel: (option: T) => string;
@@ -56,6 +58,7 @@ export const Autocomplete = forwardRef<
 >(function Autocomplete<T extends TSearchItem>(
   {
     loading,
+    active = true,
     options,
     renderOption,
     getOptionLabel,
@@ -66,9 +69,14 @@ export const Autocomplete = forwardRef<
   }: IAutocompleteProps<T>,
   ref: Ref<unknown>,
 ) {
-  const [inputValue, setInputValue] = useState('');
-  const [isOpen, setIsOpen] = useState(false);
-  const [highlightedIndex, setHighlightedIndex] = useState<number>(-1);
+  const {
+    inputValue,
+    setInputValue,
+    isOpen,
+    setIsOpen,
+    highlightedIndex,
+    setHighlightedIndex,
+  } = useSearch();
   const containerRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<List>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -126,7 +134,9 @@ export const Autocomplete = forwardRef<
     [highlightedIndex, filteredOptions.length, itemHeight],
   );
 
-  useClickOutside(containerRef, () => setIsOpen(false));
+  useClickOutside(containerRef, () => {
+    if (active) setIsOpen(false);
+  });
 
   const handleKeyDown = (e: KeyboardEvent) => {
     if (!isOpen && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
@@ -167,7 +177,15 @@ export const Autocomplete = forwardRef<
     if (highlightedIndex >= 0) {
       listRef.current?.scrollToItem(highlightedIndex, 'smart');
     }
-  }, [highlightedIndex]);
+  }, [active, highlightedIndex]);
+
+  const handleClear = () => {
+    inputRef.current?.focus({ preventScroll: true });
+    setInputValue('');
+    setIsOpen(false);
+    setHighlightedIndex(-1);
+    updateFilteredOptions('');
+  };
 
   const handleSelect = async (item: T) => {
     onSelect(item);
@@ -213,7 +231,8 @@ export const Autocomplete = forwardRef<
               setHighlightedIndex(-1);
               updateFilteredOptions(val);
             }}
-            onFocus={() => {
+            onFocus={(e) => {
+              if (e.relatedTarget?.matches('[data-autocomplete-input]')) return;
               if (filteredOptions.length > 0) {
                 setIsOpen(true);
               }
@@ -241,9 +260,20 @@ export const Autocomplete = forwardRef<
               className={options.length > 0 ? styles.dot : styles.dotOffline}
             />
           </span>
+          {inputValue && (
+            <button
+              type='button'
+              className={styles.clear}
+              aria-label='Clear search'
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={handleClear}
+            >
+              <X size={18} />
+            </button>
+          )}
         </label>
       </div>
-      {isOpen && filteredOptions.length > 0 && (
+      {active && isOpen && filteredOptions.length > 0 && (
         <div className={styles.autocompleteDropdown}>
           <LensContext.Provider value={lens}>
             <List<IItemData<T>>

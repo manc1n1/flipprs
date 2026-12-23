@@ -9,6 +9,8 @@ import { Autocomplete, ItemOption } from '@/components/Autocomplete';
 import { Carousel } from '@/components/Carousel';
 import Marquee from '@/components/Marquee';
 
+import { useSearch } from '@/contexts/search';
+
 import { useItemsQuery } from '@/hooks/useItemsQuery';
 import { useNewsQuery } from '@/hooks/useNewsQuery';
 
@@ -19,6 +21,7 @@ import { MARQUEE_ITEMS } from '@/constants';
 const Home = () => {
   const { itemId } = useParams<{ itemId: string }>();
   const navigate = useNavigate();
+  const { isDocked } = useSearch();
   const { data: items = [], isLoading: loadingItems } = useItemsQuery();
   const { data: news = [], isLoading: loadingNews } = useNewsQuery();
 
@@ -53,6 +56,7 @@ const Home = () => {
       >
         <Autocomplete
           loading={loadingItems}
+          active={!isDocked}
           options={items}
           onSelect={handleSelect}
           getOptionLabel={(item: TSearchItem) => item.name}

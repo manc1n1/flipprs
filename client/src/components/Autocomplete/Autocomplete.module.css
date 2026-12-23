@@ -68,6 +68,36 @@
   white-space: nowrap;
 }
 
+.clear {
+  flex: none;
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  width: 2.25rem;
+  margin-inline: -0.5rem -0.6rem;
+  padding: 0;
+  border: none;
+  border-radius: 2rem;
+  background: transparent;
+  color: inherit;
+  opacity: 0.7;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.clear:focus-visible {
+  opacity: 1;
+  outline: 2px solid var(--highlight);
+  outline-offset: -4px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .clear:hover {
+    opacity: 1;
+  }
+}
+
 .count {
   display: none;
 }
