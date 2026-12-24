@@ -10,16 +10,24 @@ import {
   deleteAllFavourites,
 } from '@/db/favouritesDB';
 
+let cachedFavourites: number[] | null = null;
+
 export function useFavourites() {
-  const [favourites, setFavourites] = useState<number[]>([]);
-  const [isLoadingFavourites, setIsLoadingFavourites] = useState(true);
+  const [favourites, setFavourites] = useState<number[]>(
+    () => cachedFavourites ?? [],
+  );
+  const [isLoadingFavourites, setIsLoadingFavourites] = useState(
+    () => cachedFavourites === null,
+  );
   const toastId = useRef<string | number>('favourite-toast');
   const bc = useRef<BroadcastChannel | null>(null);
 
   const refresh = useCallback(async () => {
-    setIsLoadingFavourites(true);
     await getAllFavourites()
-      .then((itemIds) => setFavourites(itemIds))
+      .then((itemIds) => {
+        cachedFavourites = itemIds;
+        setFavourites(itemIds);
+      })
       .finally(() => setIsLoadingFavourites(false));
   }, []);
 
@@ -70,19 +78,17 @@ export function useFavourites() {
         await setFavourite(itemId);
       }
 
-      setFavourites((prev) =>
-        isFav ? prev.filter((id) => id !== itemId) : [...prev, itemId],
-      );
+      await refresh();
 
       showToast(isFav);
       bcChange();
     },
-    [bcChange, showToast],
+    [bcChange, refresh, showToast],
   );
 
   const deleteAll = useCallback(async () => {
     await deleteAllFavourites();
-    setFavourites([]);
+    await refresh();
 
     toast.error('Cleared favourites', {
       id: 'clear-favourites-toast',
@@ -91,7 +97,7 @@ export function useFavourites() {
     });
 
     bcChange();
-  }, [bcChange]);
+  }, [bcChange, refresh]);
 
   const isFavourite = useCallback(
     (itemId: number) => favourites.includes(itemId),

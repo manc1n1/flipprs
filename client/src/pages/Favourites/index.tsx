@@ -366,6 +366,8 @@ const Favourites = () => {
     [handleTableNavClick, isFavourite, toggleFavourite],
   );
 
+  if (isLoadingFavourites) return null;
+
   return (
     <>
       {loading || hasFavourites ? (
