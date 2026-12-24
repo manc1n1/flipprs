@@ -2,6 +2,7 @@
   display: block;
   max-width: 100%;
   background: color-mix(in srgb, currentColor 15%, transparent);
+  animation: reveal 0.2s step-end;
 }
 
 .status {
@@ -15,7 +16,15 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .bone {
-    animation: pulse 1.6s ease-in-out infinite;
+    animation:
+      reveal 0.2s step-end,
+      pulse 1.6s ease-in-out 0.2s infinite;
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
   }
 }
 
