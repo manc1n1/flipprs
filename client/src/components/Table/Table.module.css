@@ -5,6 +5,7 @@
 }
 
 .scrollWrapper {
+  --line: color-mix(in srgb, var(--highlight) 25%, transparent);
   overflow-x: auto;
   overscroll-behavior-x: contain;
   overflow-anchor: none;
@@ -14,16 +15,16 @@
   clip-path: inset(0 round 1rem);
 }
 
-/* Reserve space below the scrolling list for the favourites menu. */
-.favTableContainer {
-  --menu-space: calc(6rem + env(safe-area-inset-bottom));
+.fullPage {
+  --menu-space: calc(
+    var(--menu-button-size) + 2rem + env(safe-area-inset-bottom)
+  );
   width: min(100%, 92rem);
-  align-self: flex-start;
   padding-inline: var(--gutter);
-  margin-block: var(--gutter) var(--menu-space);
+  margin-block: var(--gutter) 0;
 }
 
-.favTableContainer .scrollWrapper {
+.fullPage .scrollWrapper {
   max-height: max(
     8rem,
     var(--viewport-height) - var(--header-height) - var(--gutter) -
@@ -32,35 +33,79 @@
   overflow-y: auto;
 }
 
-.table {
-  border-spacing: 0;
+.content {
+  position: relative;
   width: max-content;
   min-width: 100%;
+}
+
+.table {
+  border-spacing: 0;
+  width: 100%;
+}
+
+.highlight,
+.pinnedHighlight {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.highlight {
+  inset-inline: 0.25rem;
+}
+
+.pinnedHighlight {
+  z-index: 3;
+}
+
+.pinnedView {
+  position: sticky;
+  left: 0;
+  overflow-x: clip;
+}
+
+.scrollWrapper[data-scrolled] .highlight {
+  z-index: 1;
+}
+
+.scrollWrapper:not([data-scrolled]) .pinnedGlass > * > :not(canvas) {
+  visibility: hidden;
+}
+
+.pinnedGlass {
+  position: absolute;
+  inset: 0 -2rem auto 0.25rem;
 }
 
 .th {
   position: sticky;
   top: 0;
-  z-index: 2;
+  z-index: 4;
   padding: 0.875rem 0.5rem;
   background: var(--surface);
-  border-bottom: 1px solid var(--highlight);
+  border-bottom: 1px solid var(--line);
 }
 
 .th:first-child,
 .td:first-child {
   position: sticky;
   left: 0;
-  background: var(--surface);
-  box-shadow: 1px 0 0 var(--highlight);
+  transition: box-shadow 0.15s;
+}
+
+.scrollWrapper[data-scrolled] :is(.th, .td):first-child {
+  box-shadow: 1px 0 0 var(--line);
 }
 
 .th:first-child {
-  z-index: 3;
+  z-index: 5;
 }
 
 .td:first-child {
-  z-index: 1;
+  z-index: 2;
+  background: var(--page-bg);
 }
 
 .label {
@@ -70,12 +115,65 @@
   user-select: none;
 }
 
-.sortIcon {
-  width: 16px;
-  height: 16px;
+.sortButton {
+  gap: 0.375rem;
+  width: 100%;
+  padding: 0;
+  font-size: inherit;
+  font-weight: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
 }
 
-.tableBodyRow:nth-child(even) {
+.sortButton:disabled {
+  cursor: default;
+}
+
+.sortButton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.sortButton:focus-visible {
+  outline: none;
+}
+
+.sortButton:focus-visible::after {
+  outline: 2px solid var(--highlight);
+  outline-offset: -4px;
+}
+
+.sortIcon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  opacity: 0.4;
+}
+
+.th[aria-sort='ascending'] .sortIcon,
+.th[aria-sort='descending'] .sortIcon {
+  color: var(--highlight);
+  opacity: 1;
+}
+
+.empty {
+  opacity: 0.4;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.row:nth-child(even),
+.row:nth-child(even) .td:first-child {
   background: var(--surface);
 }
 
@@ -89,6 +187,10 @@
   align-items: center;
   min-height: var(--control-size);
   padding: 0.25rem 0.5rem;
+}
+
+.fullPage .cellInner {
+  min-height: calc(var(--control-size) + 0.5rem);
 }
 
 .left {
@@ -106,6 +208,11 @@
   text-align: right;
 }
 
+.sortButton.right {
+  flex-direction: row-reverse;
+  justify-content: flex-start;
+}
+
 @media (min-width: 48rem) {
   .th {
     padding: 1rem 0.75rem;
@@ -114,14 +221,19 @@
   .cellInner {
     padding: 0.375rem 0.75rem;
   }
+
+  .fullPage .cellInner {
+    min-height: calc(var(--control-size) + 0.75rem);
+  }
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .favTableContainer .label {
-    cursor: pointer;
+  .th[aria-sort='none'] .sortIcon {
+    opacity: 0;
+    transition: opacity 0.15s;
   }
 
-  .tableBodyRow:hover {
-    background: var(--surface);
+  .th[aria-sort='none'] .sortButton:is(:hover, :focus-visible) .sortIcon {
+    opacity: 0.6;
   }
 }

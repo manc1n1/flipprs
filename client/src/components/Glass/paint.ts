@@ -9,6 +9,7 @@ export function drawText(context: Context, element: Element, color = '') {
   const { bottom } = element.getBoundingClientRect();
   const range = document.createRange();
   const ratio = context.getTransform().d;
+  const underlined = style.textDecorationLine.includes('underline');
 
   for (const node of element.childNodes) {
     if (!(node instanceof Text)) continue;
@@ -19,6 +20,13 @@ export function drawText(context: Context, element: Element, color = '') {
       if (box.top + box.height / 2 > bottom) continue;
       const baseline = box.top + ascent;
       context.fillText(word, box.left, Math.round(baseline * ratio) / ratio);
+    }
+    if (underlined) {
+      range.selectNodeContents(node);
+      for (const line of range.getClientRects()) {
+        const top = Math.round((line.top + ascent + 1) * ratio) / ratio;
+        context.fillRect(line.left, top, line.width, 1);
+      }
     }
   }
 }

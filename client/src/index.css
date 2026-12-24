@@ -33,6 +33,7 @@
   --page-width: 71.75rem;
   --search-width: 31.25rem;
   --control-size: 2.75rem;
+  --menu-button-size: 3.5rem;
   --compact-height: calc(var(--control-size) + 1rem);
 
   --bg-dark: #1e1e2e;

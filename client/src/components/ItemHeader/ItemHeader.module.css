@@ -224,7 +224,7 @@
 
 /* Mobile compact sticky header */
 
-@media (max-width: 47.999rem) {
+@media (max-width: 47.99rem) {
   .container[data-scrolled] {
     position: sticky;
     top: var(--header-bottom);

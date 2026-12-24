@@ -4,13 +4,23 @@ import { Children, useId, type ReactNode } from 'react';
 
 import { useMelt } from './useMelt';
 
-type Props = { className?: string; children: ReactNode };
+type Props = {
+  className?: string;
+  count?: number;
+  meltOn?: string;
+  children: ReactNode;
+};
 
-export default function GlassButtonGroup({ className = '', children }: Props) {
-  const melt = useMelt();
+export default function GlassButtonGroup({
+  className = '',
+  children,
+  count = Children.count(children),
+  meltOn,
+}: Props) {
+  const melt = useMelt(meltOn);
   const id = useId().replace(/\W/g, '');
   const url = (name: string) => `url(#${id}-${name})`;
-  const seams = Math.max(0, Children.count(children) - 1);
+  const seams = Math.max(0, count - 1);
 
   return (
     <div

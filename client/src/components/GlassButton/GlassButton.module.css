@@ -10,8 +10,12 @@
   height: var(--control-size);
   min-width: var(--control-size);
   padding-inline: var(--end) 0;
+  background: none;
   color: inherit;
   text-decoration: none;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
   font-size: 1.5rem;
   white-space: nowrap;
   border-radius: calc(var(--control-size) / 2);

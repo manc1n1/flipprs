@@ -107,6 +107,10 @@
   color: var(--selected-text);
 }
 
+.heartIcon {
+  translate: 0 1px;
+}
+
 [aria-current='page'] > .heartIcon {
   color: var(--red-dark);
   fill: currentColor;
@@ -142,10 +146,6 @@
     overflow: visible;
     padding: 0;
     white-space: nowrap;
-  }
-
-  .heartIcon {
-    translate: 0 1px;
   }
 }
 
