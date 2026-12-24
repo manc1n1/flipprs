@@ -50,7 +50,7 @@
 }
 
 .rim {
-  padding: 0.75px;
+  padding: var(--glass-rim-width, 0.75px);
   background: var(--glass-rim);
   mask: var(--glass-rim-mask);
 }

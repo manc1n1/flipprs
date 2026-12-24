@@ -16,7 +16,6 @@ export type GlassHighlightProps = {
   index: number;
   count: number;
   height: number | string;
-  axis?: 'x' | 'y';
   className?: string;
   maxSlide?: number;
 };
@@ -25,7 +24,6 @@ export default function GlassHighlight({
   index,
   count,
   height,
-  axis = 'y',
   className = '',
   maxSlide = Infinity,
 }: GlassHighlightProps) {
@@ -42,8 +40,7 @@ export default function GlassHighlight({
     const back = clamp(head - Math.tanh(lag * 1.25) * 0.95);
     const stretch = Math.abs(head - back);
     const center = (head + back) / 2;
-    const direction = axis.toUpperCase();
-    return `translate${direction}(${center * 100}%) scale${direction}(${1 + stretch})`;
+    return `translateY(${center * 100}%) scaleY(${1 + stretch})`;
   });
 
   useLayoutEffect(() => {

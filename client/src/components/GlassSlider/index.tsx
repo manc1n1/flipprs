@@ -8,12 +8,12 @@ import {
   type MotionStyle,
 } from 'framer-motion';
 
+import { fillPill, paintLabels, paintNeighbors, paintTrack } from './paint';
+import type { GlassSliderMotion } from './useGlassSlider';
+
 import Glass from '@/components/Glass';
 import type { GlassShape } from '@/components/Glass/lens';
 import { startGlass, type PaintGlass } from '@/components/Glass/refract';
-
-import { fillPill, paintLabels, paintNeighbors, paintTrack } from './paint';
-import type { GlassSliderMotion } from './useGlassSlider';
 
 type Props = {
   track: RefObject<HTMLDivElement | null>;

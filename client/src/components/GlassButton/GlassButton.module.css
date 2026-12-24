@@ -1,0 +1,148 @@
+.button {
+  --end: 1.125rem;
+  --expand: 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  height: var(--control-size);
+  min-width: var(--control-size);
+  padding-inline: var(--end) 0;
+  color: inherit;
+  text-decoration: none;
+  font-size: 1.5rem;
+  white-space: nowrap;
+  border-radius: calc(var(--control-size) / 2);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+  transition:
+    gap var(--expand),
+    padding var(--expand);
+}
+
+.button > svg {
+  flex-shrink: 0;
+}
+
+.label {
+  display: grid;
+  grid-template-columns: 1fr;
+  overflow: hidden;
+  mask-image: linear-gradient(to left, transparent, #000 var(--end));
+  transition:
+    grid-template-columns var(--expand),
+    opacity var(--expand);
+}
+
+.label > span {
+  min-width: 0;
+}
+
+.label > span::after {
+  content: '';
+  display: inline-block;
+  width: var(--end);
+}
+
+.button > .glass {
+  --glass-rim-width: 1px;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: none;
+}
+
+.button[aria-current='page'] {
+  --glass-tint: color-mix(in srgb, var(--highlight) 30%, transparent);
+  color: var(--selected-text);
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--highlight);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .button:not(:hover, :focus-visible, :active) {
+    gap: 0;
+    padding-inline: 0.6875rem;
+  }
+
+  .button:not(:hover, :focus-visible, :active) .label {
+    grid-template-columns: 0fr;
+    opacity: 0;
+  }
+
+  .button:hover {
+    --glass-tint: color-mix(in srgb, var(--highlight) 18%, transparent);
+    color: var(--selected-text);
+  }
+
+  .button[aria-current='page']:hover {
+    --glass-tint: color-mix(in srgb, var(--highlight) 40%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button,
+  .label {
+    transition: none;
+  }
+}
+
+.group {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  gap: 0.625rem;
+}
+
+.melt {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.group[data-melting] .melt {
+  visibility: visible;
+}
+
+.group[data-melting] .glass {
+  visibility: hidden;
+}
+
+.meltShadow {
+  fill: rgb(0 0 0 / var(--glass-shadow-alpha));
+  stroke: rgb(0 0 0 / var(--glass-shadow-alpha));
+  stroke-width: 2px;
+}
+
+.meltEdge {
+  fill: none;
+  stroke: rgb(0 0 0 / var(--glass-edge-alpha));
+  stroke-width: 2px;
+}
+
+.meltShade {
+  fill: rgb(0 0 0 / var(--glass-shade-alpha));
+  fill-rule: evenodd;
+}
+
+.meltRim stop {
+  stop-color: var(--glass-rim);
+}
+
+.group:has(.button:active) .button:not(:active) {
+  pointer-events: none;
+}

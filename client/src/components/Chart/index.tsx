@@ -29,10 +29,10 @@ import {
   useTransform,
 } from 'framer-motion';
 
+import { OVERHANG, placeTooltip, type Side } from './placeTooltip';
+
 import Glass from '@/components/Glass';
 import { startGlass, type PaintGlass } from '@/components/Glass/refract';
-
-import { OVERHANG, placeTooltip, type Side } from './placeTooltip';
 
 import { browserLocale } from '@/utils/formatters';
 

@@ -12,6 +12,7 @@ import {
 import { ExternalLink } from 'lucide-react';
 
 import { createRibbon, heightAt, layout, wrap, type Layout } from './ribbon';
+
 import { LoadingStatus, Skeleton } from '@/components/Skeleton';
 
 import type { INewsItemResponse } from '@/types/news';
