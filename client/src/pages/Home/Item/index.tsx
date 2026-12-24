@@ -5,10 +5,11 @@ import { useSearchParams } from 'react-router-dom';
 import { AreaData, HistogramData, UTCTimestamp } from 'lightweight-charts';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 
-import { LoadingStatus } from '@/components/Skeleton';
 import ItemSkeleton, { ChartSkeleton, PressureSkeleton } from './ItemSkeleton';
 import TimeRangeMenu from './TimeRangeMenu';
 import ChartSwitch from './ChartSwitch';
+
+import { LoadingStatus } from '@/components/Skeleton';
 import ItemHeader from '@/components/ItemHeader';
 import { Chart } from '@/components/Chart';
 import ItemDetails from '@/components/ItemDetails';

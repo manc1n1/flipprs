@@ -1,8 +1,8 @@
 import { forwardRef, useContext, type HTMLAttributes } from 'react';
 
-import GlassHighlight from '@/components/Glass/GlassHighlight';
-
 import { HighlightContext } from './highlightContext';
+
+import GlassHighlight from '@/components/Glass/GlassHighlight';
 
 const MAX_SLIDE_ROWS = 5;
 

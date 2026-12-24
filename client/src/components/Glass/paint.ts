@@ -43,15 +43,22 @@ export function drawIcon(context: Context, svg: SVGSVGElement, color = '') {
   const transform = parent ? getComputedStyle(parent).transform : 'none';
   const flipped = transform !== 'none' && new DOMMatrix(transform).d < 0;
   const size = svg.viewBox.baseVal.width;
+  const style = getComputedStyle(svg);
+  const filled = style.fill !== 'none';
 
   context.save();
   context.translate(left, flipped ? top + height : top);
   context.scale(width / size, ((flipped ? -1 : 1) * height) / size);
-  context.strokeStyle = color || getComputedStyle(svg).color;
+  context.strokeStyle = filled ? style.color : color || style.color;
+  context.fillStyle = style.fill;
   context.lineWidth = 2;
   context.lineCap = 'round';
   context.lineJoin = 'round';
-  for (const shape of svg.children) context.stroke(shapeOf(shape));
+  for (const child of svg.children) {
+    const shape = shapeOf(child);
+    if (filled) context.fill(shape);
+    context.stroke(shape);
+  }
   context.restore();
 }
 

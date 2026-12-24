@@ -14,6 +14,7 @@ import { Command, X } from 'lucide-react';
 
 import { HighlightContext } from './highlightContext';
 import { HighlightList } from './HighlightList';
+
 import { type IItemData, MemoizedRow } from '@/components/Row';
 import WikiImage from '@/components/WikiImage';
 import { LoadingStatus, Skeleton } from '@/components/Skeleton';

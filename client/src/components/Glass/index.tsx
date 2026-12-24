@@ -27,7 +27,10 @@ export default function Glass({
           className={styles.canvas}
         />
       )}
-      <div className={styles.surface} />
+      <div
+        data-glass-surface
+        className={styles.surface}
+      />
       {children && <div className={styles.contents}>{children}</div>}
       <div className={styles.rim} />
     </motion.div>

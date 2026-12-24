@@ -14,6 +14,8 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Heart, House } from 'lucide-react';
 
 import { Autocomplete, ItemOption } from '@/components/Autocomplete';
+import GlassButton from '@/components/GlassButton';
+import GlassButtonGroup from '@/components/GlassButton/GlassButtonGroup';
 import GlassHighlight from '@/components/Glass/GlassHighlight';
 import Logo from '@/components/Logo';
 
@@ -27,7 +29,13 @@ import type { TSearchItem } from '@/types/item';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Home', icon: House, mobileOnly: true },
-  { to: '/favourites', label: 'Favourites', icon: Heart, mobileOnly: false },
+  {
+    to: '/favourites',
+    label: 'Favourites',
+    icon: Heart,
+    mobileOnly: false,
+    iconClass: styles.heartIcon,
+  },
 ];
 
 const HIGHLIGHT_SLIDE_MS = 250;
@@ -156,7 +164,6 @@ const Header = () => {
   const closeMenu = () => setOpen(false);
 
   const isWide = useMediaQuery('(min-width: 64rem)');
-  const isMenuOpen = isOpen && !isWide;
   const navItems = NAV_ITEMS.filter(({ mobileOnly }) => !isWide || !mobileOnly);
 
   // Show the highlight on the hovered or pressed button, otherwise on the current
@@ -194,11 +201,8 @@ const Header = () => {
     if (!event.currentTarget.contains(released)) resetHighlight();
   };
 
-  // The link changes the page. This closes the open menu and clears the highlight
-  // after a touch. A mouse on the wide nav keeps its hover.
+  // The link changes the page. This closes the open menu and clears the highlight.
   const handleNavClick = (event: MouseEvent, to: string) => {
-    if (!isMenuOpen && touchStart.current === null) return;
-
     // After a touch, keep the menu open until HIGHLIGHT_SLIDE_MS has passed since the
     // finger landed, so the highlight is seen arriving. A mouse or keyboard click has
     // no touch start, so it closes the menu right away.
@@ -292,39 +296,61 @@ const Header = () => {
           ref={navRef}
           className={`${styles.nav} ${isOpen ? styles.navOpen : ''}`}
         >
-          <div
-            className={styles.navItems}
-            onPointerLeave={handleNavLeave}
-          >
-            <AnimatePresence>
-              {highlightIndex >= 0 && (
-                <GlassHighlight
-                  axis={isWide ? 'x' : 'y'}
-                  className={styles.navHighlight}
-                  index={highlightIndex}
-                  count={navItems.length}
-                  height='var(--control-size)'
-                />
-              )}
-            </AnimatePresence>
-            {navItems.map(({ to, label, icon: Icon }, index) => (
-              <Link
-                key={to}
-                className={styles.navItem}
-                draggable={false}
-                data-highlighted={index === highlightIndex || undefined}
-                to={to}
-                onClick={(event) => handleNavClick(event, to)}
-                onPointerEnter={(event) => handleNavEnter(event, index)}
-                onPointerDown={(event) => handleNavDown(event, index)}
-                onPointerUp={handleNavUp}
-                onPointerCancel={resetHighlight}
-              >
-                <Icon size={22} />
-                <span>{label}</span>
-              </Link>
-            ))}
-          </div>
+          {isWide ? (
+            <GlassButtonGroup>
+              {navItems.map(({ to, label, icon: Icon, iconClass }) => (
+                <GlassButton
+                  key={to}
+                  to={to}
+                  icon={
+                    <Icon
+                      size={22}
+                      className={iconClass}
+                    />
+                  }
+                  current={to === pathname}
+                >
+                  {label}
+                </GlassButton>
+              ))}
+            </GlassButtonGroup>
+          ) : (
+            <div
+              className={styles.navItems}
+              onPointerLeave={handleNavLeave}
+            >
+              <AnimatePresence>
+                {highlightIndex >= 0 && (
+                  <GlassHighlight
+                    index={highlightIndex}
+                    count={navItems.length}
+                    height='var(--control-size)'
+                  />
+                )}
+              </AnimatePresence>
+              {navItems.map(({ to, label, icon: Icon, iconClass }, index) => (
+                <Link
+                  key={to}
+                  className={styles.navItem}
+                  draggable={false}
+                  aria-current={to === pathname ? 'page' : undefined}
+                  data-highlighted={index === highlightIndex || undefined}
+                  to={to}
+                  onClick={(event) => handleNavClick(event, to)}
+                  onPointerEnter={(event) => handleNavEnter(event, index)}
+                  onPointerDown={(event) => handleNavDown(event, index)}
+                  onPointerUp={handleNavUp}
+                  onPointerCancel={resetHighlight}
+                >
+                  <Icon
+                    size={22}
+                    className={iconClass}
+                  />
+                  <span>{label}</span>
+                </Link>
+              ))}
+            </div>
+          )}
         </nav>
       </div>
     </header>
