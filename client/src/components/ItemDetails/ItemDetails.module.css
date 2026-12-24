@@ -1,7 +1,7 @@
 .skeleton {
   --panel-padding: clamp(0.75rem, 3vw, 1rem);
   --metrics-height: 9.5rem;
-  --price-height: calc(1.75rem + clamp(1.5625rem, 6.25vw, 1.875rem));
+  --price-height: calc(2rem + clamp(1.5625rem, 6.25vw, 1.875rem));
 
   height: calc(
     2 * var(--panel-padding) + var(--metrics-height) + 1rem +
