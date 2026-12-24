@@ -7,6 +7,7 @@ export type PaintGlass = (context: CanvasRenderingContext2D) => void;
 type Options = {
   getStrength?: () => number;
   seeThrough?: boolean;
+  shouldDraw?: () => boolean;
   shape?: Partial<GlassShape>;
 };
 
@@ -22,13 +23,19 @@ function createPicture() {
 export function startGlass(
   canvas: HTMLCanvasElement,
   paint: PaintGlass,
-  { getStrength = () => 1, seeThrough = false, shape }: Options = {},
+  {
+    getStrength = () => 1,
+    seeThrough = false,
+    shouldDraw = () => true,
+    shape,
+  }: Options = {},
 ) {
   const radius = parseFloat(
     getComputedStyle(canvas.parentElement!).borderTopLeftRadius,
   );
   const fullShape = { ...DEFAULT_SHAPE, ...shape };
-  const draw = () =>
+  const draw = () => {
+    if (!shouldDraw()) return;
     refract(
       canvas,
       paint,
@@ -37,6 +44,7 @@ export function startGlass(
       seeThrough,
       fullShape,
     );
+  };
   draw();
   frame.postRender(draw, true);
   return () => cancelFrame(draw);

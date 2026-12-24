@@ -1,6 +1,17 @@
 import { useState, useEffect, useRef } from 'react';
 
-export function useLastUpdateTime(unixTimestamp?: number) {
+const UNITS = {
+  minute: 'm',
+  hour: 'h',
+  day: 'd',
+};
+
+function formatAgo(count: number, unit: keyof typeof UNITS, short: boolean) {
+  if (short) return `${count}${UNITS[unit]} ago`;
+  return `${count} ${unit}${count === 1 ? '' : 's'} ago`;
+}
+
+export function useLastUpdateTime(unixTimestamp?: number, short = false) {
   const [label, setLabel] = useState('');
   const labelRef = useRef(label);
 
@@ -25,25 +36,25 @@ export function useLastUpdateTime(unixTimestamp?: number) {
 
       if (diffMins < 1) {
         return {
-          text: 'a few seconds ago',
+          text: short ? 'just now' : 'a few seconds ago',
           nextDelayMs: (60 - diffSecs) * 1000,
         };
       } else if (diffMins < 60) {
         const next = ((diffMins + 1) * 60 - diffSecs) * 1000;
         return {
-          text: `${diffMins} minute${diffMins === 1 ? '' : 's'} ago`,
+          text: formatAgo(diffMins, 'minute', short),
           nextDelayMs: next,
         };
       } else if (diffHours < 24) {
         const next = ((diffHours + 1) * 3600 - diffSecs) * 1000;
         return {
-          text: `${diffHours} hour${diffHours === 1 ? '' : 's'} ago`,
+          text: formatAgo(diffHours, 'hour', short),
           nextDelayMs: next,
         };
       } else {
         const next = ((diffDays + 1) * 86400 - diffSecs) * 1000;
         return {
-          text: `${diffDays} day${diffDays === 1 ? '' : 's'} ago`,
+          text: formatAgo(diffDays, 'day', short),
           nextDelayMs: next,
         };
       }
@@ -57,7 +68,7 @@ export function useLastUpdateTime(unixTimestamp?: number) {
 
     tick();
     return () => clearTimeout(timer);
-  }, [unixTimestamp]);
+  }, [short, unixTimestamp]);
 
   return label;
 }

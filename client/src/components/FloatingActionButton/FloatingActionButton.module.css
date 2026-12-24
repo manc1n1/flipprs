@@ -1,52 +1,108 @@
 .container {
-  --fab-size: 3.5rem;
-  position: absolute;
-  bottom: calc(1rem + env(safe-area-inset-bottom));
-  right: max(var(--gutter), env(safe-area-inset-right));
-  z-index: 4;
+  --danger: var(--red-dark);
+  --danger-fill: 35%;
+  --control-size: var(--menu-button-size);
+  display: flex;
+  justify-content: flex-end;
+  width: var(--control-size);
 }
 
-.fab,
-.actionButton {
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  color: var(--highlight);
-  background: var(--surface);
-  border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
-  border-radius: 50%;
+.container .group button {
+  padding: 0;
 }
 
-.fab {
-  width: var(--fab-size);
-  height: var(--fab-size);
+.container .group {
+  flex-shrink: 0;
+  flex-direction: row-reverse;
+  align-items: center;
 }
 
-.fab > span {
+.container .main {
+  --glass-tint: color-mix(in srgb, var(--highlight) 18%, transparent);
+  --main-color: var(--highlight);
+  z-index: 1;
+  color: var(--main-color);
+}
+
+.container .mainOpen {
+  --glass-tint: color-mix(in srgb, var(--danger) 18%, transparent);
+  --main-color: var(--danger);
+}
+
+.icon {
   display: flex;
 }
 
-.fabOpen {
-  color: var(--red-dark);
+.action {
+  display: flex;
 }
 
-.actionButton {
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.container :global(.lucide) {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.container .group .danger {
+  color: var(--danger);
+  transition: min-width 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.container .group .armed {
+  --glass-tint: rgb(255 255 255 / var(--glass-whiteness));
+  min-width: 6.5rem;
+  touch-action: none;
+}
+
+.fill {
   position: absolute;
   inset: 0;
-  margin: auto;
-  width: var(--control-size);
-  height: var(--control-size);
+  z-index: -1;
+  background: color-mix(in srgb, var(--danger) var(--danger-fill), transparent);
+  border-radius: inherit;
 }
 
-@media (min-width: 48rem) {
-  .container {
-    --fab-size: 3.75rem;
-    right: max(5.5vw, env(safe-area-inset-right));
+@media (prefers-reduced-motion: reduce) {
+  .container .group .danger {
+    transition: none;
+  }
+}
+
+@media (max-width: 47.99rem) {
+  .container .group .armed {
+    min-width: calc(
+      100cqw - 2 * var(--gutter) - var(--buttons-beside) *
+        (var(--control-size) + 0.625rem)
+    );
+  }
+}
+
+.container .action[inert] button {
+  --glass-tint: color-mix(in srgb, var(--highlight) 18%, transparent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .container .main:hover {
+    --glass-tint: color-mix(in srgb, var(--main-color) 30%, transparent);
+    color: var(--main-color);
+  }
+
+  .container .group .danger:not(.armed):hover {
+    --glass-tint: color-mix(in srgb, var(--danger) 25%, transparent);
   }
 }
 
 @media (prefers-color-scheme: light) {
-  .fabOpen {
-    color: var(--red-light);
+  .container {
+    --danger: var(--red-light);
+    --danger-fill: 25%;
   }
 }

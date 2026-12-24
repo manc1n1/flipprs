@@ -18,6 +18,7 @@ const EASE_MS = 45;
 
 const ATTACH = Math.PI / 4;
 const ATTACH_WIDER = Math.PI / 9;
+const MERGE_START = 4;
 
 export const newSeam = (): Seam => ({ joined: false, neck: 0, lean: 0 });
 
@@ -39,6 +40,11 @@ function between(a: Pill, b: Pill) {
   return { from, to, gap, angle: Math.atan2(dy, dx) };
 }
 
+function mergeOf(a: Pill, b: Pill, gap: number) {
+  const most = Math.min(a.ry, b.ry);
+  return clamp((-MERGE_START - gap) / (most - MERGE_START));
+}
+
 export function updateSeam(seam: Seam, a: Pill, b: Pill, elapsed: number) {
   const { gap } = between(a, b);
   const ease = 1 - Math.exp(-elapsed / EASE_MS);
@@ -53,8 +59,12 @@ export function updateSeam(seam: Seam, a: Pill, b: Pill, elapsed: number) {
 
   if (seam.joined) {
     const closeness = clamp((RELEASE - gap) / (RELEASE + 4));
-    const neck = Math.min(a.ry, b.ry) * (0.08 + 0.62 * closeness);
-    seam.neck += (neck - seam.neck) * ease;
+    const merge = mergeOf(a, b, gap);
+    const neck = Math.min(a.ry, b.ry) * (0.08 + 0.62 * closeness + 0.3 * merge);
+    const radius = Math.min(a.ry, b.ry);
+    const apart = Math.max(0, radius + gap / 2);
+    const overlap = Math.sqrt(Math.max(0, radius ** 2 - apart ** 2));
+    seam.neck = Math.max(overlap, seam.neck + (neck - seam.neck) * ease);
   } else {
     const lean = (clamp((REACH - gap) / (REACH - JOIN)) * JOIN) / 2;
     seam.lean += (lean - seam.lean) * ease;
@@ -114,10 +124,11 @@ function drawEnd(
 }
 
 function drawBridge(a: Pill, b: Pill, neck: number, edge: 'top' | 'bottom') {
-  const { from, to, angle } = between(a, b);
+  const { from, to, angle, gap } = between(a, b);
   const isTop = edge === 'top';
   const wider = clamp(neck / (Math.min(a.ry, b.ry) * 0.7)) * ATTACH_WIDER;
-  const attach = Math.min(ATTACH + wider, Math.PI / 2 - Math.abs(angle) - 0.03);
+  const most = Math.PI / 2 - Math.abs(angle) - 0.03;
+  const attach = Math.min(ATTACH + wider + mergeOf(a, b, gap) * Math.PI, most);
   const onA = onCap(a, from, isTop ? angle - attach : angle + attach);
   const onB = onCap(b, to, angle + Math.PI + (isTop ? attach : -attach));
   const [start, stop, first, last] = isTop

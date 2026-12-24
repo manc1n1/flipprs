@@ -10,7 +10,7 @@ import {
 } from 'framer-motion';
 
 import Glass from '.';
-import { bendItems } from './bendItems';
+import { bendItems, type BendOptions } from './bendItems';
 
 export type GlassHighlightProps = {
   index: number;
@@ -18,6 +18,7 @@ export type GlassHighlightProps = {
   height: number | string;
   className?: string;
   maxSlide?: number;
+  bendOptions?: BendOptions;
 };
 
 export default function GlassHighlight({
@@ -26,6 +27,7 @@ export default function GlassHighlight({
   height,
   className = '',
   maxSlide = Infinity,
+  bendOptions,
 }: GlassHighlightProps) {
   const reduced = useReducedMotion();
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -75,17 +77,17 @@ export default function GlassHighlight({
   }, [index, maxSlide, position, tail, bend, reduced]);
 
   useEffect(() => {
-    if (canvas.current) return bendItems(canvas.current, bend);
-  }, [bend]);
+    if (canvas.current) return bendItems(canvas.current, bend, bendOptions);
+  }, [bend, bendOptions]);
 
   return (
     <Glass
       canvas={canvas}
       className={`${styles.highlight} ${className}`}
       style={{ height, transform }}
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
+      initial={{ '--lift': 0 }}
+      animate={{ '--lift': 1 }}
+      exit={{ '--lift': 0 }}
       transition={{ duration: 0.15 }}
     />
   );

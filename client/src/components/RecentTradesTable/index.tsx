@@ -1,7 +1,8 @@
-import { Table } from '../Table';
 import { columns } from './columns';
 
-import { TTimeseries } from '@/types/chart';
+import { Table } from '@/components/Table';
+
+import type { TTimeseries } from '@/types/chart';
 
 const getRowKey = (row: TTimeseries) => row.timestamp;
 
@@ -16,9 +17,10 @@ const RecentTradesTable = ({
 }: IRecentTradesTableProps) => {
   return (
     <Table
+      label='Recent trades'
       columns={columns}
+      rows={timeseries}
       getRowKey={getRowKey}
-      data={timeseries}
       loading={loading}
     />
   );

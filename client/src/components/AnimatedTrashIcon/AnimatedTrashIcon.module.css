@@ -1,0 +1,15 @@
+.icon {
+  overflow: visible;
+}
+
+.lid {
+  transform-origin: 3px 6px;
+  transform: translateY(calc(var(--hold, 0) * -1px))
+    rotate(calc(var(--hold, 0) * -28deg));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lid {
+    transform: none;
+  }
+}

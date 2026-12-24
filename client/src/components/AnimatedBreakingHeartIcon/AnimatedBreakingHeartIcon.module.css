@@ -1,0 +1,68 @@
+.heart {
+  overflow: visible;
+  animation:
+    beat 0.7s ease-out,
+    jolt 0.45s 0.8s ease-out;
+}
+
+.crack {
+  stroke-dasharray: 1;
+  animation: crack 0.3s 0.8s cubic-bezier(0.3, 0, 0.2, 1) backwards;
+}
+
+@keyframes beat {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+
+  35% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  60% {
+    transform: scale(1.18);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes jolt {
+  20% {
+    transform: rotate(-9deg) scale(1.08);
+  }
+
+  45% {
+    transform: rotate(7deg);
+  }
+
+  70% {
+    transform: rotate(-3deg);
+  }
+}
+
+@keyframes crack {
+  0% {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+
+  1% {
+    opacity: 1;
+  }
+
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heart,
+  .crack {
+    animation: none;
+  }
+}
