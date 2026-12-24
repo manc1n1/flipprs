@@ -1,4 +1,21 @@
+import { GLASS_PIXEL } from './lens';
+
 type Context = CanvasRenderingContext2D;
+
+export function fillBox(
+  context: Context,
+  left: number,
+  top: number,
+  width: number,
+  height: number,
+) {
+  const p = GLASS_PIXEL;
+  context.beginPath();
+  context.rect(left + p, top, width - 2 * p, p);
+  context.rect(left, top + p, width, height - 2 * p);
+  context.rect(left + p, top + height - p, width - 2 * p, p);
+  context.fill();
+}
 
 export function drawText(context: Context, element: Element, color = '') {
   const style = getComputedStyle(element);

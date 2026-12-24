@@ -18,7 +18,7 @@
   font-family: inherit;
   font-size: 1.5rem;
   white-space: nowrap;
-  border-radius: calc(var(--control-size) / 2);
+  border-radius: var(--glass-pixel);
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
   -webkit-user-select: none;
@@ -55,10 +55,8 @@
 }
 
 .button > .glass {
-  --glass-rim-width: 1px;
   inset: 0;
   z-index: -1;
-  border-radius: inherit;
   background: none;
 }
 
@@ -101,50 +99,8 @@
 }
 
 .group {
-  position: relative;
-  isolation: isolate;
   display: flex;
   gap: 0.625rem;
-}
-
-.melt {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  visibility: hidden;
-  pointer-events: none;
-}
-
-.group[data-melting] .melt {
-  visibility: visible;
-}
-
-.group[data-melting] .glass {
-  visibility: hidden;
-}
-
-.meltShadow {
-  fill: rgb(0 0 0 / var(--glass-shadow-alpha));
-  stroke: rgb(0 0 0 / var(--glass-shadow-alpha));
-  stroke-width: 2px;
-}
-
-.meltEdge {
-  fill: none;
-  stroke: rgb(0 0 0 / var(--glass-edge-alpha));
-  stroke-width: 2px;
-}
-
-.meltShade {
-  fill: rgb(0 0 0 / var(--glass-shade-alpha));
-  fill-rule: evenodd;
-}
-
-.meltRim stop {
-  stop-color: var(--glass-rim);
 }
 
 .group:has(.button:active) .button:not(:active) {

@@ -1,8 +1,9 @@
 import styles from './FloatingActionButton.module.css';
 
 import type { MouseEvent, ReactNode } from 'react';
-import { motion, useTransform, type MotionStyle } from 'framer-motion';
+import { motion, type MotionStyle } from 'framer-motion';
 
+import HoldFill from './HoldFill';
 import { useHold, type THoldEffect } from './useHold';
 
 import GlassButton from '@/components/GlassButton';
@@ -29,10 +30,6 @@ const HoldAction = ({
     onConfirm,
     holdEffect,
   );
-  const clipPath = useTransform(
-    progress,
-    (value) => `inset(0 ${(1 - value) * 100}% 0 0)`,
-  );
 
   const currentLabel = isArmed ? `Hold to ${label.toLowerCase()}` : label;
 
@@ -55,10 +52,7 @@ const HoldAction = ({
           onClick={handleClick}
           icon={
             <>
-              <motion.span
-                className={styles.fill}
-                style={{ clipPath }}
-              />
+              <HoldFill progress={progress} />
               {icon}
             </>
           }

@@ -90,7 +90,6 @@ const FloatingActionButton = ({
     >
       <GlassButtonGroup
         className={styles.group}
-        count={isShown ? actions.length + 1 : 1}
         meltOn={`${isOpen} ${isShown} ${actions.length}`}
       >
         <GlassButton

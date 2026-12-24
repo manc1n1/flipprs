@@ -15,6 +15,7 @@ import AnimatedMenuIcon from '@/components/Icons/AnimatedMenuIcon';
 import { Autocomplete, ItemOption } from '@/components/Autocomplete';
 import GlassButton from '@/components/GlassButton';
 import GlassButtonGroup from '@/components/GlassButton/GlassButtonGroup';
+import GlassGroup from '@/components/Glass/GlassGroup';
 import GlassHighlight from '@/components/Glass/GlassHighlight';
 import { Heart, HeartFilled, Home } from '@/components/Icons';
 import Logo from '@/components/Logo';
@@ -249,7 +250,7 @@ const Header = () => {
       ref={headerRef}
       className={styles.header}
     >
-      <div className={styles.container}>
+      <GlassGroup className={styles.container}>
         <GlassButton
           className={styles.hamburger}
           aria-label='Show menu'
@@ -356,7 +357,7 @@ const Header = () => {
             </div>
           )}
         </nav>
-      </div>
+      </GlassGroup>
     </header>
   );
 };

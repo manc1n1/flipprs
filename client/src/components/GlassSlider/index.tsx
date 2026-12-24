@@ -8,11 +8,10 @@ import {
   type MotionStyle,
 } from 'framer-motion';
 
-import { fillPill, paintLabels, paintNeighbors, paintTrack } from './paint';
+import { fillTrack, paintLabels, paintNeighbors, paintTrack } from './paint';
 import type { GlassSliderMotion } from './useGlassSlider';
-
 import Glass from '@/components/Glass';
-import type { GlassShape } from '@/components/Glass/lens';
+import { GLASS_PIXEL, type GlassShape } from '@/components/Glass/lens';
 import { startGlass, type PaintGlass } from '@/components/Glass/refract';
 
 type Props = {
@@ -29,11 +28,12 @@ type Props = {
 };
 
 const SHAPES = {
-  labels: { axes: [1, 0] },
+  labels: { axes: [1, 0], maxRim: 999, grain: GLASS_PIXEL },
   switch: {
     rim: 0.3,
     profile: 3.2,
     dispersion: 0,
+    grain: GLASS_PIXEL,
     zoom: [0.87, 0.78],
   },
 } satisfies Record<string, Partial<GlassShape>>;
@@ -70,7 +70,7 @@ export default function GlassSlider({
 
     const paint: PaintGlass = (context) => {
       const others = [...sliders].filter((slider) => slider !== element);
-      if (variant === 'switch') fillPill(context, element);
+      if (variant === 'switch') fillTrack(context, element);
       else paintTrack(context, element, glass.parentElement!);
       paintNeighbors(context, others, glass);
       paintLabels(context, element);

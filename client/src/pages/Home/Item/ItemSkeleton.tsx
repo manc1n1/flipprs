@@ -1,5 +1,4 @@
 import styles from './Item.module.css';
-
 import header from '@/components/ItemHeader/ItemHeader.module.css';
 import pressure from '@/components/BuySellPressureBar/BuySellPressureBar.module.css';
 import details from '@/components/ItemDetails/ItemDetails.module.css';
@@ -144,14 +143,14 @@ export default function ItemSkeleton() {
         <div className={styles.rangeMenu}>
           <Skeleton
             height='calc(var(--control-size) + 0.5rem)'
-            borderRadius='2rem'
+            borderRadius='var(--glass-pixel)'
           />
         </div>
         <div className={styles.chartSwitch}>
           <Skeleton
             width='3.5rem'
             height='1.625rem'
-            borderRadius='2rem'
+            borderRadius='var(--glass-pixel)'
           />
         </div>
       </div>

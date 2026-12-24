@@ -1,8 +1,13 @@
+/* Matches --glass-pixel, in CSS pixels. */
+export const GLASS_PIXEL = 2;
+
 export type GlassShape = {
   rim: number;
   bend: number;
   profile: number;
   dispersion: number;
+  maxRim: number;
+  grain: number;
   zoom: [number, number];
   axes: [number, number];
 };
@@ -12,6 +17,8 @@ export const DEFAULT_SHAPE: GlassShape = {
   bend: 2,
   profile: 2.8,
   dispersion: 0.55,
+  maxRim: 14,
+  grain: 1,
   zoom: [1, 1],
   axes: [1, 1],
 };
@@ -23,7 +30,6 @@ export type Lens = {
   center: [number, number];
   scale: [number, number];
   size: [number, number];
-  radius: number;
   strength: number;
   shape: GlassShape;
 };
@@ -41,13 +47,15 @@ uniform vec2 pictureSize;
 uniform vec2 center;
 uniform vec2 scale;
 uniform vec2 halfSize;
-uniform float radius;
+uniform float block;
 uniform float strength;
 uniform vec2 margin;
 uniform float rimWidth;
 uniform float bendBy;
 uniform float profile;
 uniform float dispersion;
+uniform float maxRim;
+uniform float grain;
 uniform vec2 zoom;
 uniform vec2 axes;
 
@@ -58,40 +66,43 @@ void main() {
   vec2 pixel = vec2(gl_FragCoord.x, bottom - gl_FragCoord.y);
   vec2 point = (pixel - center) / scale;
 
-  vec2 side = vec2(point.x < 0.0 ? -1.0 : 1.0, point.y < 0.0 ? -1.0 : 1.0);
-  vec2 q = abs(point) - halfSize + radius;
-  vec2 beyond = max(q, 0.0);
-  float edge = length(beyond) + min(max(q.x, q.y), 0.0) - radius;
-  vec2 outward = q.x > 0.0 && q.y > 0.0
-    ? normalize(beyond)
-    : (q.x > q.y ? vec2(1.0, 0.0) : vec2(0.0, 1.0));
-  outward *= side;
-  // Fourth powers keep a switched-off side clear well into the corners.
-  vec2 facing = outward * outward;
-  float bends = min(dot(facing * facing, axes) / dot(facing, facing), 1.0);
-
+  // Leave out one block at each corner.
+  vec2 q = abs(point) - halfSize;
+  float edge = max(max(q.x, q.y), min(q.x, q.y) + block);
   float coverage = clamp(0.5 - edge * min(scale.x, scale.y), 0.0, 1.0);
-  float rim = max(min(min(halfSize.x, halfSize.y) * 2.0 * rimWidth, radius), 0.001);
-  float slope = clamp(1.0 + edge / rim, 0.0, 1.0);
 
-  vec2 behind = margin + center + point / mix(vec2(1.0), zoom, strength) * scale;
+  vec2 magnify = scale / mix(vec2(1.0), zoom, strength);
 
-  if (slope * strength <= 0.0) {
+  // Bend straight in from each side, working it out once for each grain.
+  vec2 cell = (floor((point + halfSize) / grain) + 0.5) * grain - halfSize;
+  float side = min(halfSize.x, halfSize.y) * 2.0;
+  float rim = max(min(side * rimWidth, maxRim), 0.001);
+  vec2 slope = clamp(1.0 + (abs(cell) - halfSize) / rim, 0.0, 1.0);
+  vec2 depth = pow(1.0 - pow(slope, vec2(profile)), vec2(1.0 / profile));
+  vec2 bend = sign(cell) * axes * (1.0 - depth) * rim * bendBy * strength;
+
+  // Leave the picture sharp where it barely moves. Larger grains blur it more,
+  // so they start later.
+  if (max(abs(bend.x), abs(bend.y)) < grain * grain * 0.25) {
+    vec2 behind = margin + center + point * magnify;
     gl_FragColor = texture2D(picture, behind / pictureSize) * coverage;
     return;
   }
 
-  float depth = pow(1.0 - pow(slope, profile), 1.0 / profile);
-  float bend = rim * bendBy * strength * bends * (1.0 - depth);
+  // Bend each color by a different amount, which splits them along the rim. The
+  // samples also take turns between the quarters of a grain larger than text.
   vec3 light = vec3(0.0);
   vec3 total = vec3(0.0);
   vec3 cover = vec3(0.0);
   for (int i = 0; i < SAMPLES; i++) {
+    float turn = mod(float(i), 4.0);
+    vec2 quarter = vec2(mod(turn, 2.0), floor(turn / 2.0)) - 0.5;
     float hue = (float(i) + 0.5) / float(SAMPLES);
     vec3 weight = max(1.0 - abs(hue - vec3(0.15, 0.5, 0.85)) * 2.8, 0.0);
-    float shift = bend * (1.0 + dispersion * (hue - 0.5));
-    vec4 color = texture2D(
-      picture, (behind - outward * shift * scale) / pictureSize);
+    vec2 shift = bend * (1.0 + dispersion * (hue - 0.5));
+    vec2 at = cell + quarter * (grain - 1.0) - shift;
+    vec2 behind = margin + center + at * magnify;
+    vec4 color = texture2D(picture, behind / pictureSize);
     light += color.rgb * weight;
     cover += color.a * weight;
     total += weight;
@@ -108,13 +119,15 @@ const UNIFORMS = [
   'center',
   'scale',
   'halfSize',
-  'radius',
+  'block',
   'strength',
   'margin',
   'rimWidth',
   'bendBy',
   'profile',
   'dispersion',
+  'maxRim',
+  'grain',
   'zoom',
   'axes',
 ] as const;
@@ -174,7 +187,7 @@ function createRenderer(): Renderer | null {
 export function drawLens(
   context: CanvasRenderingContext2D,
   picture: HTMLCanvasElement,
-  { width, height, margin, center, scale, size, radius, strength, shape }: Lens,
+  { width, height, margin, center, scale, size, strength, shape }: Lens,
 ) {
   if (renderer === undefined) renderer = createRenderer();
   if (!renderer || renderer.gl.isContextLost()) return false;
@@ -192,12 +205,14 @@ export function drawLens(
   gl.uniform2f(at.center, ...center);
   gl.uniform2f(at.scale, ...scale);
   gl.uniform2f(at.halfSize, size[0] / 2, size[1] / 2);
-  gl.uniform1f(at.radius, Math.min(radius, size[0] / 2, size[1] / 2));
+  gl.uniform1f(at.block, GLASS_PIXEL);
   gl.uniform1f(at.strength, strength);
   gl.uniform1f(at.rimWidth, shape.rim);
   gl.uniform1f(at.bendBy, shape.bend);
   gl.uniform1f(at.profile, shape.profile);
   gl.uniform1f(at.dispersion, shape.dispersion);
+  gl.uniform1f(at.maxRim, shape.maxRim);
+  gl.uniform1f(at.grain, shape.grain);
   gl.uniform2f(at.zoom, ...shape.zoom);
   gl.uniform2f(at.axes, ...shape.axes);
   gl.drawArrays(gl.TRIANGLES, 0, 3);

@@ -5,7 +5,6 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 
 import { usePull } from './usePull';
-
 import Glass from '@/components/Glass';
 
 const MotionLink = motion.create(Link);
@@ -32,14 +31,16 @@ export default function GlassButton({
   const pull = usePull();
 
   const shared = {
-    'data-glass-button': true,
     className: `${styles.button} ${className}`,
     ...rest,
     ...pull,
   };
   const content = (
     <>
-      <Glass className={styles.glass} />
+      <Glass
+        melts
+        className={styles.glass}
+      />
       {icon}
       {children && (
         <span className={styles.label}>

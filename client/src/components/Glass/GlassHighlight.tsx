@@ -80,9 +80,11 @@ export default function GlassHighlight({
     if (canvas.current) return bendItems(canvas.current, bend, bendOptions);
   }, [bend, bendOptions]);
 
+  // Most rows start with an icon, which would cover a glint in that corner.
   return (
     <Glass
       canvas={canvas}
+      glints='end'
       className={`${styles.highlight} ${className}`}
       style={{ height, transform }}
       initial={{ '--lift': 0 }}

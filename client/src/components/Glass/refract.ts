@@ -30,20 +30,10 @@ export function startGlass(
     shape,
   }: Options = {},
 ) {
-  const radius = parseFloat(
-    getComputedStyle(canvas.parentElement!).borderTopLeftRadius,
-  );
   const fullShape = { ...DEFAULT_SHAPE, ...shape };
   const draw = () => {
     if (!shouldDraw()) return;
-    refract(
-      canvas,
-      paint,
-      radius,
-      Math.max(0, getStrength()),
-      seeThrough,
-      fullShape,
-    );
+    refract(canvas, paint, Math.max(0, getStrength()), seeThrough, fullShape);
   };
   draw();
   frame.postRender(draw, true);
@@ -58,7 +48,6 @@ function resize(canvas: HTMLCanvasElement, width: number, height: number) {
 function refract(
   canvas: HTMLCanvasElement,
   paint: PaintGlass,
-  radius: number,
   strength: number,
   seeThrough: boolean,
   shape: GlassShape,
@@ -112,7 +101,6 @@ function refract(
     ],
     scale: [scaleX * ratio, scaleY * ratio],
     size: [width, height],
-    radius,
     strength,
     shape,
   };
