@@ -31,41 +31,22 @@ export function drawText(context: Context, element: Element, color = '') {
   }
 }
 
-function shapeOf(element: Element) {
-  const get = (name: string) => Number(element.getAttribute(name));
-  const path = new Path2D(element.getAttribute('d') ?? '');
-  if (element.tagName === 'line') {
-    path.moveTo(get('x1'), get('y1'));
-    path.lineTo(get('x2'), get('y2'));
-  } else if (element.tagName === 'circle') {
-    path.arc(get('cx'), get('cy'), get('r'), 0, Math.PI * 2);
-  } else if (element.tagName === 'rect') {
-    path.roundRect(get('x'), get('y'), get('width'), get('height'), get('rx'));
-  }
-  return path;
-}
-
 export function drawIcon(context: Context, svg: SVGSVGElement, color = '') {
   const { left, top, width, height } = svg.getBoundingClientRect();
-  const parent = svg.parentElement;
-  const transform = parent ? getComputedStyle(parent).transform : 'none';
+  const parent = svg.parentElement!;
+  const { transform, color: inherited } = getComputedStyle(parent);
   const flipped = transform !== 'none' && new DOMMatrix(transform).d < 0;
   const size = svg.viewBox.baseVal.width;
-  const style = getComputedStyle(svg);
-  const filled = style.fill !== 'none';
+  const own = getComputedStyle(svg).color;
+  const ratio = context.getTransform().d;
+  const snap = (value: number) => Math.round(value * ratio) / ratio;
 
   context.save();
-  context.translate(left, flipped ? top + height : top);
+  context.translate(snap(left), snap(flipped ? top + height : top));
   context.scale(width / size, ((flipped ? -1 : 1) * height) / size);
-  context.strokeStyle = filled ? style.color : color || style.color;
-  context.fillStyle = style.fill;
-  context.lineWidth = 2;
-  context.lineCap = 'round';
-  context.lineJoin = 'round';
-  for (const child of svg.children) {
-    const shape = shapeOf(child);
-    if (filled) context.fill(shape);
-    context.stroke(shape);
+  context.fillStyle = own === inherited ? color || own : own;
+  for (const path of svg.querySelectorAll('path')) {
+    context.fill(new Path2D(path.getAttribute('d')!));
   }
   context.restore();
 }

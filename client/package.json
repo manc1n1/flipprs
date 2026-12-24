@@ -12,14 +12,12 @@
     "serve": "concurrently \"tsc -b --watch\" \"vite build --watch\" \"vite preview --host\""
   },
   "dependencies": {
-    "@icons-pack/react-simple-icons": "^13.13.0",
     "@tanstack/react-query": "^5.90.2",
     "dotenv": "^17.2.1",
     "framer-motion": "^12.23.9",
-    "hamburger-react": "^2.5.2",
     "idb": "^8.0.3",
     "lightweight-charts": "^5.0.8",
-    "lucide-react": "^0.526.0",
+    "pixelarticons": "^2.4.2",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "react-router-dom": "^7.7.1",

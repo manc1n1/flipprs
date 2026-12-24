@@ -6,8 +6,21 @@
 }
 
 .crack {
-  stroke-dasharray: 1;
-  animation: crack 0.3s 0.8s cubic-bezier(0.3, 0, 0.2, 1) backwards;
+  animation: crack 0.06s calc(0.8s + var(--step) * 0.06s) step-end backwards;
+}
+
+.left,
+.right {
+  transform: translateX(calc(var(--side) * 3px));
+  animation: split 0.18s 1.25s step-end backwards;
+}
+
+.left {
+  --side: -1;
+}
+
+.right {
+  --side: 1;
 }
 
 @keyframes beat {
@@ -45,23 +58,29 @@
 }
 
 @keyframes crack {
-  0% {
-    stroke-dashoffset: 1;
+  from {
     opacity: 0;
   }
+}
 
-  1% {
-    opacity: 1;
+@keyframes split {
+  0% {
+    transform: none;
   }
 
-  100% {
-    stroke-dashoffset: 0;
-    opacity: 1;
+  33% {
+    transform: translateX(calc(var(--side) * 2px));
+  }
+
+  66% {
+    transform: translateX(calc(var(--side) * 4px));
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .heart,
+  .left,
+  .right,
   .crack {
     animation: none;
   }

@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import { toast } from 'sonner';
-import { CopyCheck, CopyX } from 'lucide-react';
+
+import { CopyCheck, CopyX } from '@/components/Icons';
 
 type TCopyStatus = 'idle' | 'copying' | 'success' | 'error';
 
@@ -10,8 +11,8 @@ const FAILED_COPY_TOAST_ID = 'copy-error-toast';
 export function useCopyToClipboard() {
   const [status, setStatus] = useState<TCopyStatus>('idle');
 
-  const showCopiedToast = useCallback(() => {
-    toast.success('Copied link', {
+  const showCopiedToast = useCallback((message: string) => {
+    toast.success(message, {
       id: COPY_TOAST_ID,
       icon: <CopyCheck />,
       duration: 1500,
@@ -27,7 +28,7 @@ export function useCopyToClipboard() {
   }, []);
 
   const fallbackCopy = useCallback(
-    (text: string) => {
+    (text: string, message: string) => {
       const textarea = document.createElement('textarea');
       textarea.value = text;
 
@@ -52,10 +53,12 @@ export function useCopyToClipboard() {
         }
 
         setStatus('success');
-        showCopiedToast();
+        showCopiedToast(message);
+        return true;
       } catch {
         setStatus('error');
         showCopyErrorToast();
+        return false;
       } finally {
         document.body.removeChild(textarea);
       }
@@ -64,22 +67,21 @@ export function useCopyToClipboard() {
   );
 
   const copy = useCallback(
-    async (text: string) => {
+    async (text: string, message: string) => {
       setStatus('copying');
 
       if (navigator.clipboard && window.isSecureContext) {
         try {
           await navigator.clipboard.writeText(text);
           setStatus('success');
-          showCopiedToast();
-          return;
+          showCopiedToast(message);
+          return true;
         } catch {
-          fallbackCopy(text);
-          return;
+          return fallbackCopy(text, message);
         }
       }
 
-      fallbackCopy(text);
+      return fallbackCopy(text, message);
     },
     [fallbackCopy, showCopiedToast],
   );

@@ -9,10 +9,10 @@ import {
   useReducedMotion,
   useTransform,
 } from 'framer-motion';
-import { ExternalLink } from 'lucide-react';
 
 import { createRibbon, heightAt, layout, wrap, type Layout } from './ribbon';
 
+import { ExternalLink } from '@/components/Icons';
 import { LoadingStatus, Skeleton } from '@/components/Skeleton';
 
 import type { INewsItemResponse } from '@/types/news';
@@ -68,15 +68,14 @@ function Card({
         />
       )}
       {active && (
-        <motion.a
+        <a
           href={link}
           draggable={false}
           aria-label={`Open ${title}`}
           className={styles.motionButton}
-          whileTap={{ scale: 0.95 }}
         >
           <ExternalLink />
-        </motion.a>
+        </a>
       )}
     </article>
   );

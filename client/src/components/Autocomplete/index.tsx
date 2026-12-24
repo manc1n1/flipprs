@@ -10,11 +10,11 @@ import {
   useRef,
 } from 'react';
 import { FixedSizeList as List } from 'react-window';
-import { Command, X } from 'lucide-react';
 
 import { HighlightContext } from './highlightContext';
 import { HighlightList } from './HighlightList';
 
+import { Close, Command } from '@/components/Icons';
 import { type IItemData, MemoizedRow } from '@/components/Row';
 import WikiImage from '@/components/WikiImage';
 import { LoadingStatus, Skeleton } from '@/components/Skeleton';
@@ -269,7 +269,7 @@ export const Autocomplete = forwardRef<
               onMouseDown={(e) => e.preventDefault()}
               onClick={handleClear}
             >
-              <X size={18} />
+              <Close size={18} />
             </button>
           )}
         </label>

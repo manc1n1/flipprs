@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { HeartMinus, HeartPlus, Trash2 } from 'lucide-react';
+
+import { HeartMinus, HeartPlus, Trash } from '@/components/Icons';
 
 import {
   getAllFavourites,
@@ -92,7 +93,7 @@ export function useFavourites() {
 
     toast.error('Cleared favourites', {
       id: 'clear-favourites-toast',
-      icon: <Trash2 />,
+      icon: <Trash />,
       duration: 1500,
     });
 

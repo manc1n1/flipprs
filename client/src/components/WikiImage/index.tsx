@@ -1,8 +1,8 @@
 import styles from './WikiImage.module.css';
 
 import { useState } from 'react';
-import { ImageOff } from 'lucide-react';
 
+import { ImageOff } from '@/components/Icons';
 import { Skeleton } from '@/components/Skeleton';
 
 import { buildIconUrl } from '@/utils/buildIconUrl';
@@ -17,10 +17,7 @@ function Icon({ src, alt }: { src: string; alt: string }) {
     <div className={styles.frame}>
       {status === 'pending' && <Skeleton height='100%' />}
       {status === 'failed' ? (
-        <ImageOff
-          size={18}
-          aria-hidden='true'
-        />
+        <ImageOff size={18} />
       ) : (
         <img
           key={String(cors)}

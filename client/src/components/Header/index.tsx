@@ -9,14 +9,14 @@ import {
   type PointerEvent,
 } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Squeeze as Hamburger } from 'hamburger-react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { Heart, House } from 'lucide-react';
 
+import AnimatedMenuIcon from '@/components/Icons/AnimatedMenuIcon';
 import { Autocomplete, ItemOption } from '@/components/Autocomplete';
 import GlassButton from '@/components/GlassButton';
 import GlassButtonGroup from '@/components/GlassButton/GlassButtonGroup';
 import GlassHighlight from '@/components/Glass/GlassHighlight';
+import { Heart, HeartFilled, Home } from '@/components/Icons';
 import Logo from '@/components/Logo';
 
 import { useSearch } from '@/contexts/search';
@@ -28,11 +28,12 @@ import { useStickyShift } from '@/hooks/useStickyShift';
 import type { TSearchItem } from '@/types/item';
 
 const NAV_ITEMS = [
-  { to: '/', label: 'Home', icon: House, mobileOnly: true },
+  { to: '/', label: 'Home', icon: Home, activeIcon: Home, mobileOnly: true },
   {
     to: '/favourites',
     label: 'Favourites',
     icon: Heart,
+    activeIcon: HeartFilled,
     mobileOnly: false,
     iconClass: styles.heartIcon,
   },
@@ -249,28 +250,23 @@ const Header = () => {
       className={styles.header}
     >
       <div className={styles.container}>
-        <div
-          data-clickfx='link'
+        <GlassButton
           className={styles.hamburger}
-        >
-          <Hamburger
-            toggled={isOpen}
-            toggle={setOpen}
-            size={25}
-            duration={0.2}
-            rounded
-            hideOutline={false}
-            label='Show menu'
-          />
-        </div>
-        <Link
+          aria-label='Show menu'
+          aria-expanded={isOpen}
+          onClick={() => setOpen(!isOpen)}
+          icon={<AnimatedMenuIcon isOpen={isOpen} />}
+        />
+        <GlassButton
           className={styles.brand}
           aria-label='flipp.rs home'
-          onClick={closeMenu}
           to='/'
+          onClick={closeMenu}
+          icon={<Logo />}
+          current={isHomePage}
         >
-          <Logo />
-        </Link>
+          flipp.rs
+        </GlassButton>
         {showAutocomplete && (
           <motion.div
             className={styles.autocompleteContainer}
@@ -298,21 +294,24 @@ const Header = () => {
         >
           {isWide ? (
             <GlassButtonGroup>
-              {navItems.map(({ to, label, icon: Icon, iconClass }) => (
-                <GlassButton
-                  key={to}
-                  to={to}
-                  icon={
-                    <Icon
-                      size={22}
-                      className={iconClass}
-                    />
-                  }
-                  current={to === pathname}
-                >
-                  {label}
-                </GlassButton>
-              ))}
+              {navItems.map(({ to, label, icon, activeIcon, iconClass }) => {
+                const Icon = to === pathname ? activeIcon : icon;
+                return (
+                  <GlassButton
+                    key={to}
+                    to={to}
+                    icon={
+                      <Icon
+                        size={24}
+                        className={iconClass}
+                      />
+                    }
+                    current={to === pathname}
+                  >
+                    {label}
+                  </GlassButton>
+                );
+              })}
             </GlassButtonGroup>
           ) : (
             <div
@@ -328,27 +327,32 @@ const Header = () => {
                   />
                 )}
               </AnimatePresence>
-              {navItems.map(({ to, label, icon: Icon, iconClass }, index) => (
-                <Link
-                  key={to}
-                  className={styles.navItem}
-                  draggable={false}
-                  aria-current={to === pathname ? 'page' : undefined}
-                  data-highlighted={index === highlightIndex || undefined}
-                  to={to}
-                  onClick={(event) => handleNavClick(event, to)}
-                  onPointerEnter={(event) => handleNavEnter(event, index)}
-                  onPointerDown={(event) => handleNavDown(event, index)}
-                  onPointerUp={handleNavUp}
-                  onPointerCancel={resetHighlight}
-                >
-                  <Icon
-                    size={22}
-                    className={iconClass}
-                  />
-                  <span>{label}</span>
-                </Link>
-              ))}
+              {navItems.map(
+                ({ to, label, icon, activeIcon, iconClass }, index) => {
+                  const Icon = to === pathname ? activeIcon : icon;
+                  return (
+                    <Link
+                      key={to}
+                      className={styles.navItem}
+                      draggable={false}
+                      aria-current={to === pathname ? 'page' : undefined}
+                      data-highlighted={index === highlightIndex || undefined}
+                      to={to}
+                      onClick={(event) => handleNavClick(event, to)}
+                      onPointerEnter={(event) => handleNavEnter(event, index)}
+                      onPointerDown={(event) => handleNavDown(event, index)}
+                      onPointerUp={handleNavUp}
+                      onPointerCancel={resetHighlight}
+                    >
+                      <Icon
+                        size={24}
+                        className={iconClass}
+                      />
+                      <span>{label}</span>
+                    </Link>
+                  );
+                },
+              )}
             </div>
           )}
         </nav>

@@ -1,11 +1,11 @@
 import styles from './RecentTradesTable.module.css';
 
-import type { IColumn } from '@/components/Table';
 import { PriceChange } from '@/components/ItemMetrics/PriceChange';
 import { Volume } from '@/components/ItemMetrics/Volume';
 
 import { formatCompactNumber, formatTimestamp } from '@/utils/formatters';
 
+import type { IColumn } from '@/components/Table/types';
 import type { TTimeseries } from '@/types/chart';
 
 export const columns: IColumn<TTimeseries>[] = [

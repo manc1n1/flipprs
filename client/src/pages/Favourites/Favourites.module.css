@@ -45,9 +45,8 @@
 }
 
 .noFavouritesIcon {
-  width: 4.1875rem;
-  height: 4.1875rem;
-  stroke-width: 1.5;
+  width: 4.5rem;
+  height: 4.5rem;
   color: var(--red-dark);
 }
 
