@@ -9,11 +9,19 @@ import {
   useMemo,
   useRef,
 } from 'react';
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+  type Variants,
+} from 'framer-motion';
 import { FixedSizeList as List } from 'react-window';
 
 import { HighlightContext } from './highlightContext';
 import { HighlightList } from './HighlightList';
 
+import Glass from '@/components/Glass';
+import GlassGroup from '@/components/Glass/GlassGroup';
 import { Close, Command } from '@/components/Icons';
 import { type IItemData, MemoizedRow } from '@/components/Row';
 import WikiImage from '@/components/WikiImage';
@@ -28,6 +36,38 @@ import { useDebouncedCallback } from '@/hooks/useDebouncedCallback';
 import { searchShortcut } from '@/utils/shortcuts';
 
 import type { TSearchItem } from '@/types/item';
+
+const LIST_PADDING = 6;
+
+/* The lower edge leads on the way out and trails on the way back, so the glass
+   stretches between the two. */
+const DROPDOWN: Variants = {
+  tucked: {
+    '--top': 0,
+    '--bottom': 0,
+    pointerEvents: 'none',
+    transition: {
+      '--top': { duration: 0.18, ease: [0.5, 0, 0.3, 1] },
+      '--bottom': { duration: 0.28, ease: [0.5, 0, 0.3, 1] },
+    },
+  },
+  open: {
+    '--top': 1,
+    '--bottom': 1,
+    pointerEvents: 'auto',
+    transition: {
+      '--top': { type: 'spring', stiffness: 260, damping: 24 },
+      '--bottom': { type: 'spring', stiffness: 420, damping: 30 },
+    },
+  },
+};
+
+/* Reduced motion: fade in place instead. */
+const DROPDOWN_FADE: Variants = {
+  tucked: { '--top': 1, '--bottom': 1, opacity: 0, pointerEvents: 'none' },
+  open: { '--top': 1, '--bottom': 1, opacity: 1, pointerEvents: 'auto' },
+};
+const FADE = { duration: 0.15 };
 
 export function ItemOption({ item }: { item: TSearchItem }) {
   return (
@@ -81,6 +121,7 @@ export const Autocomplete = forwardRef<
   const containerRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<List>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const reduced = useReducedMotion();
 
   const scrollToTop = () => {
     window.scrollTo({
@@ -125,6 +166,7 @@ export const Autocomplete = forwardRef<
 
   const visibleCount = Math.min(filteredOptions.length, 5);
   const dynamicHeight = visibleCount * itemHeight;
+  const isShown = active && isOpen && filteredOptions.length > 0;
 
   const highlight = useMemo(
     () => ({
@@ -180,6 +222,10 @@ export const Autocomplete = forwardRef<
     }
   }, [active, highlightedIndex]);
 
+  useEffect(() => {
+    listRef.current?.scrollTo(0);
+  }, [inputValue]);
+
   const handleClear = () => {
     inputRef.current?.focus({ preventScroll: true });
     setInputValue('');
@@ -202,7 +248,7 @@ export const Autocomplete = forwardRef<
         <LoadingStatus>Loading search items</LoadingStatus>
         <Skeleton
           height='var(--control-size)'
-          borderRadius='2rem'
+          borderRadius='var(--glass-pixel)'
         />
       </div>
     );
@@ -213,8 +259,15 @@ export const Autocomplete = forwardRef<
       ref={containerRef}
       className={styles.autocompleteContainer}
     >
-      <div className={styles.searchFieldContainer}>
+      <GlassGroup
+        className={styles.search}
+        meltOn={String(isShown)}
+      >
         <label className={styles.searchField}>
+          <Glass
+            melts
+            className={styles.fieldGlass}
+          />
           <input
             ref={inputRef}
             className={styles.autocompleteInput}
@@ -227,13 +280,16 @@ export const Autocomplete = forwardRef<
             placeholder={placeholder}
             onChange={(e) => {
               const val = e.target.value;
+              const canStayOpen = isOpen && val.trim().length >= minChars;
               setInputValue(val);
-              setIsOpen(false);
-              setHighlightedIndex(-1);
+              setIsOpen(canStayOpen);
+              setHighlightedIndex(canStayOpen ? 0 : -1);
               updateFilteredOptions(val);
             }}
             onFocus={(e) => {
-              if (e.relatedTarget?.matches('[data-autocomplete-input]')) return;
+              if (e.relatedTarget?.matches('[data-autocomplete-input]')) {
+                return;
+              }
               if (filteredOptions.length > 0) {
                 setIsOpen(true);
               }
@@ -273,33 +329,60 @@ export const Autocomplete = forwardRef<
             </button>
           )}
         </label>
-      </div>
-      {active && isOpen && filteredOptions.length > 0 && (
-        <div className={styles.autocompleteDropdown}>
-          <HighlightContext.Provider value={highlight}>
-            <List<IItemData<T>>
-              ref={listRef}
-              height={dynamicHeight}
-              width='100%'
-              overscanCount={10}
-              innerElementType={HighlightList}
-              children={MemoizedRow}
-              itemSize={itemHeight}
-              itemCount={filteredOptions.length}
-              itemData={{
-                filteredOptions,
-                highlightedIndex,
-                renderOption,
-                onSelect: handleSelect,
-                getOptionLabel,
-                setInputValue,
-                setIsOpen,
-                setHighlightedIndex,
-              }}
-            />
-          </HighlightContext.Provider>
-        </div>
-      )}
+        {/* A new key swaps the dropdown without melting when the home page's search
+            and the header's hand over to each other. */}
+        <AnimatePresence
+          key={String(active)}
+          initial={false}
+        >
+          {isShown && (
+            <motion.div
+              className={styles.dropdown}
+              variants={reduced ? DROPDOWN_FADE : DROPDOWN}
+              transition={FADE}
+              initial='tucked'
+              animate='open'
+              exit='tucked'
+              style={{ height: dynamicHeight + 2 * LIST_PADDING }}
+            >
+              {/* The first row's highlight already has a glint in the top left. */}
+              <Glass
+                melts
+                frosted
+                glints='end'
+                className={styles.dropdownGlass}
+              />
+              <div className={styles.dropdownContent}>
+                <HighlightContext.Provider value={highlight}>
+                  <List<IItemData<T>>
+                    ref={listRef}
+                    height={dynamicHeight}
+                    width='100%'
+                    overscanCount={10}
+                    innerElementType={HighlightList}
+                    children={MemoizedRow}
+                    itemSize={itemHeight}
+                    itemCount={filteredOptions.length}
+                    itemKey={(index, { filteredOptions }) =>
+                      filteredOptions[index].id
+                    }
+                    itemData={{
+                      filteredOptions,
+                      highlightedIndex,
+                      renderOption,
+                      onSelect: handleSelect,
+                      getOptionLabel,
+                      setInputValue,
+                      setIsOpen,
+                      setHighlightedIndex,
+                    }}
+                  />
+                </HighlightContext.Provider>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </GlassGroup>
     </div>
   );
 });

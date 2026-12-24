@@ -4,11 +4,17 @@ import type { ReactNode, Ref } from 'react';
 import { motion, type HTMLMotionProps } from 'framer-motion';
 
 type Props = Omit<HTMLMotionProps<'div'>, 'children'> & {
+  melts?: boolean;
+  frosted?: boolean;
+  glints?: 'both' | 'end';
   canvas?: Ref<HTMLCanvasElement>;
   children?: ReactNode;
 };
 
 export default function Glass({
+  melts = false,
+  frosted = false,
+  glints = 'both',
   canvas,
   className = '',
   children,
@@ -17,10 +23,13 @@ export default function Glass({
   return (
     <motion.div
       aria-hidden='true'
-      className={`${styles.glass} ${className}`}
+      data-melts={melts || undefined}
+      data-frosted={frosted || undefined}
+      data-glints={glints}
+      className={`${styles.glass} ${frosted ? styles.frosted : ''} ${className}`}
       {...props}
     >
-      <div className={styles.shadow} />
+      <div className={styles.edge} />
       {canvas && (
         <canvas
           ref={canvas}
@@ -32,7 +41,10 @@ export default function Glass({
         className={styles.surface}
       />
       {children && <div className={styles.contents}>{children}</div>}
-      <div className={styles.rim} />
+      <div
+        data-glass-rim
+        className={styles.rim}
+      />
     </motion.div>
   );
 }

@@ -1,9 +1,13 @@
 import type { MotionValue } from 'framer-motion';
 
+import type { GlassShape } from './lens';
 import { drawIcon, drawImage, drawText } from './paint';
 import { startGlass, type PaintGlass } from './refract';
 
 const BENDING = 0.005;
+
+/* Highlights slide up and down, so their sides stay clear. */
+const SHAPE: Partial<GlassShape> = { axes: [0, 1] };
 
 type Part = HTMLElement | SVGSVGElement;
 
@@ -37,22 +41,13 @@ function drawPart(context: CanvasRenderingContext2D, part: Part, color = '') {
   else drawText(context, part, color);
 }
 
-function cutOut(
-  element: HTMLElement | SVGElement,
-  glass: DOMRect,
-  rx: number,
-  ry: number,
-) {
+function cutOut(element: HTMLElement | SVGElement, glass: DOMRect) {
   const box = element.getBoundingClientRect();
   const left = glass.left - box.left;
   const top = glass.top - box.top;
-  const across = glass.width - rx * 2;
-  const down = glass.height - ry * 2;
-  const corner = (x: number, y: number) => `a${rx} ${ry} 0 0 1 ${x} ${y}`;
   element.style.clipPath =
     `path(evenodd, "M-99-99H${box.width + 99}V${box.height + 99}H-99Z` +
-    `M${left + rx} ${top}h${across}${corner(rx, ry)}v${down}${corner(-rx, ry)}` +
-    `h${-across}${corner(-rx, -ry)}v${-down}${corner(rx, -ry)}Z")`;
+    `M${left} ${top}h${glass.width}v${glass.height}h${-glass.width}Z")`;
 }
 
 export function bendItems(
@@ -154,11 +149,8 @@ export function bendItems(
       behind.add(part);
     }
 
-    const radius = parseFloat(getComputedStyle(glass).borderTopLeftRadius);
-    const rx = (radius * area.width) / glass.offsetWidth;
-    const ry = (radius * area.height) / glass.offsetHeight;
     for (const part of cut) if (!behind.has(part)) part.style.clipPath = '';
-    for (const part of behind) cutOut(part, area, rx, ry);
+    for (const part of behind) cutOut(part, area);
     cut = behind;
   };
 
@@ -181,6 +173,7 @@ export function bendItems(
       stop = startGlass(canvas, paint, {
         getStrength: () => bend.get(),
         seeThrough: true,
+        shape: SHAPE,
         shouldDraw: keepColors ? shouldDraw : undefined,
       });
     } else if (!active && stop) {

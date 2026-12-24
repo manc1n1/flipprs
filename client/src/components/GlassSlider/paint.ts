@@ -1,18 +1,16 @@
 import styles from './GlassSlider.module.css';
 
-import { drawIcon, drawText } from '@/components/Glass/paint';
+import { drawIcon, drawText, fillBox } from '@/components/Glass/paint';
 
 type Context = CanvasRenderingContext2D;
 
 export const GLASS_LABEL = { 'data-glass-label': '' };
 const LABELS = '[data-glass-label]';
 
-export function fillPill(context: Context, element: Element) {
+export function fillTrack(context: Context, element: Element) {
   const { left, top, width, height } = element.getBoundingClientRect();
   context.fillStyle = getComputedStyle(element).backgroundColor;
-  context.beginPath();
-  context.roundRect(left, top, width, height, height / 2);
-  context.fill();
+  fillBox(context, left, top, width, height);
 }
 
 export function paintTrack(context: Context, track: Element, glass: Element) {
@@ -21,9 +19,7 @@ export function paintTrack(context: Context, track: Element, glass: Element) {
   const y = Math.min(top, area.top);
   const height = Math.max(bottom, area.bottom) - y;
   context.fillStyle = getComputedStyle(track).backgroundColor;
-  context.beginPath();
-  context.roundRect(left, y, width, height, height / 2);
-  context.fill();
+  fillBox(context, left, y, width, height);
 }
 
 export function paintLabels(context: Context, track: Element) {
@@ -54,14 +50,14 @@ export function paintNeighbors(
     const control = track.closest('button');
     context.save();
     context.globalAlpha = control ? +getComputedStyle(control).opacity : 1;
-    fillPill(context, track);
+    fillTrack(context, track);
     for (const label of track.querySelectorAll(LABELS)) {
       drawText(context, label);
     }
 
     const thumb = track.querySelector(`.${styles.solid}`);
     if (thumb) {
-      fillPill(context, thumb);
+      fillTrack(context, thumb);
       context.clip();
     }
     const magnified = track.querySelector(`.${styles.magnified}`);

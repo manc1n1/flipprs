@@ -22,7 +22,8 @@
   container-type: inline-size;
   position: relative;
   padding: var(--track-pad);
-  border-radius: 999px;
+  border-radius: var(--glass-pixel);
+  corner-shape: notch;
   background: var(--track-color);
 }
 
@@ -34,14 +35,12 @@
   left: var(--left);
   width: var(--width);
   height: var(--height);
-  border-radius: 999px;
 }
 
 .solid,
 .icon {
   position: absolute;
   inset: 0;
-  border-radius: inherit;
 }
 
 .solid {

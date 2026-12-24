@@ -62,8 +62,15 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: color-mix(in srgb, var(--danger) var(--danger-fill), transparent);
-  border-radius: inherit;
+  color: var(--danger);
+  opacity: var(--danger-fill);
+  clip-path: var(--glass-box);
+}
+
+.fill > canvas {
+  display: block;
+  height: 100%;
+  image-rendering: pixelated;
 }
 
 @media (prefers-reduced-motion: reduce) {

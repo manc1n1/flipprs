@@ -35,7 +35,6 @@
 
 .tooltipLens {
   inset: 0;
-  border-radius: 0.875rem;
   will-change: transform;
 }
 
