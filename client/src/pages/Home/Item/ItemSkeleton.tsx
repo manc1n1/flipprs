@@ -10,46 +10,48 @@ import RecentTradesTable from '@/components/RecentTradesTable';
 function HeaderSkeleton() {
   return (
     <div className={header.container}>
-      <div className={header.item}>
-        <Skeleton
-          width='2rem'
-          height='2rem'
-        />
-        <Skeleton width='min(50%, 12rem)' />
-        <div className={header.favouriteMotionButton}>
+      <div className={header.layout}>
+        <div className={header.item}>
           <Skeleton
-            width='1.5rem'
-            height='1.5rem'
-            borderRadius='50%'
+            width='2rem'
+            height='2rem'
           />
+          <Skeleton width='min(50%, 12rem)' />
+          <div className={header.favouriteMotionButton}>
+            <Skeleton
+              width='1.5rem'
+              height='1.5rem'
+              borderRadius='50%'
+            />
+          </div>
         </div>
-      </div>
-      <div className={header.summary}>
-        <div className={header.currentPrice}>
+        <div className={header.summary}>
+          <div className={header.currentPrice}>
+            <Skeleton
+              width='8rem'
+              height='1lh'
+            />
+          </div>
+          <div className={header.priceChangeInfoRow}>
+            <Skeleton width='10rem' />
+          </div>
+        </div>
+        <div className={header.timestamp}>
           <Skeleton
-            width='8rem'
+            width='10rem'
             height='1lh'
           />
         </div>
-        <div className={header.priceChangeInfoRow}>
-          <Skeleton width='10rem' />
+        <div className={header.subheader}>
+          <Skeleton
+            width='4rem'
+            height='1rem'
+          />
+          <Skeleton
+            width='9.25rem'
+            height='var(--control-size)'
+          />
         </div>
-      </div>
-      <div className={header.timestamp}>
-        <Skeleton
-          width='10rem'
-          height='1lh'
-        />
-      </div>
-      <div className={header.subheader}>
-        <Skeleton
-          width='4rem'
-          height='1rem'
-        />
-        <Skeleton
-          width='9rem'
-          height='var(--control-size)'
-        />
       </div>
     </div>
   );
@@ -139,10 +141,19 @@ export default function ItemSkeleton() {
         <ChartSkeleton />
       </div>
       <div className={styles.chartControls}>
-        <Skeleton
-          height='calc(var(--control-size) + 0.5rem)'
-          borderRadius='2rem'
-        />
+        <div className={styles.rangeMenu}>
+          <Skeleton
+            height='calc(var(--control-size) + 0.5rem)'
+            borderRadius='2rem'
+          />
+        </div>
+        <div className={styles.chartSwitch}>
+          <Skeleton
+            width='3.5rem'
+            height='1.625rem'
+            borderRadius='2rem'
+          />
+        </div>
       </div>
       <PressureSkeleton />
       <DetailsSkeleton />
