@@ -2,9 +2,9 @@ import styles from './Footer.module.css';
 
 import { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { SiDiscord, SiGithub } from '@icons-pack/react-simple-icons';
-import { Heart, Skull } from 'lucide-react';
 import { motion, useReducedMotion } from 'framer-motion';
+
+import { Discord, GitHub, Heart, Skull } from '@/components/Icons';
 
 import Flippers from '@/assets/images/flippers.png';
 import DarkFlippers from '@/assets/images/dark_flippers.png';
@@ -34,7 +34,7 @@ const footerLinks: FooterSection[] = [
       {
         title: 'Discord',
         href: 'https://discord.gg/geuddJ5Htf',
-        icon: <SiDiscord />,
+        icon: <Discord />,
       },
     ],
   },
@@ -44,7 +44,7 @@ const footerLinks: FooterSection[] = [
       {
         title: 'GitHub',
         href: 'https://github.com/manc1n1/flipprs',
-        icon: <SiGithub />,
+        icon: <GitHub />,
       },
     ],
   },

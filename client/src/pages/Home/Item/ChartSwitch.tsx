@@ -8,10 +8,10 @@ import {
   useTransform,
   type MotionStyle,
 } from 'framer-motion';
-import { TrendingUp, TrendingUpDown } from 'lucide-react';
 
 import GlassSlider from '@/components/GlassSlider';
 import { useGlassSlider } from '@/components/GlassSlider/useGlassSlider';
+import { TrendingUp, TrendingUpDown } from '@/components/Icons';
 
 type Props = {
   checked: boolean;

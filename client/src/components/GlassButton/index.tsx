@@ -16,7 +16,7 @@ type Props = Pick<AriaAttributes, 'aria-label' | 'aria-expanded'> & {
   className?: string;
   children?: ReactNode;
 } & (
-    | { to: string; current?: boolean; onClick?: never }
+    | { to: string; current?: boolean; onClick?: (event: MouseEvent) => void }
     | { to?: never; current?: never; onClick: (event: MouseEvent) => void }
   );
 
@@ -66,6 +66,7 @@ export default function GlassButton({
       aria-current={current ? 'page' : undefined}
       draggable={false}
       to={to}
+      onClick={onClick}
       {...shared}
     >
       {content}

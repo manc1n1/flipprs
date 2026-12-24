@@ -13,6 +13,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import HoldAction from './HoldAction';
 import type { THoldEffect } from './useHold';
 
+import AnimatedPlusIcon from '@/components/Icons/AnimatedPlusIcon';
 import GlassButton from '@/components/GlassButton';
 import GlassButtonGroup from '@/components/GlassButton/GlassButtonGroup';
 
@@ -28,7 +29,6 @@ export interface IFABAction {
 
 interface IFABProps {
   actions: IFABAction[];
-  icon: ReactNode;
   label: string;
   closeLabel: string;
 }
@@ -43,7 +43,6 @@ const MERGE = { duration: 0.3, ease: [0.5, 0, 0.3, 1] } as const;
 
 const FloatingActionButton = ({
   actions: currentActions,
-  icon,
   label,
   closeLabel,
 }: IFABProps) => {
@@ -99,14 +98,7 @@ const FloatingActionButton = ({
           aria-label={isOpen ? closeLabel : label}
           aria-expanded={isOpen}
           onClick={isOpen ? close : open}
-          icon={
-            <motion.span
-              className={styles.icon}
-              animate={{ rotate: isOpen ? 45 : 0 }}
-            >
-              {icon}
-            </motion.span>
-          }
+          icon={<AnimatedPlusIcon isOpen={isOpen} />}
         />
         {isShown &&
           actions.map((action, index) => {

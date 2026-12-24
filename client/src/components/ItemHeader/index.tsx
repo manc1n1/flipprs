@@ -8,24 +8,18 @@ import {
   useRef,
   useState,
 } from 'react';
-import { motion } from 'framer-motion';
-import {
-  Copy,
-  CopyCheck,
-  Equal,
-  Heart,
-  TrendingDown,
-  TrendingUp,
-} from 'lucide-react';
 
 import { ReactComponent as OSRSWikiLogo } from '@/assets/images/osrswiki.svg';
 import { ReactComponent as OSRS } from '@/assets/images/osrs.svg';
 
-import { Skeleton } from '@/components/Skeleton';
-import WikiImage from '@/components/WikiImage';
+import { Chip } from '@/components/Chip';
+import { Equal, TrendingDown, TrendingUp } from '@/components/Icons';
+import AnimatedCopyIcon from '@/components/Icons/AnimatedCopyIcon';
+import AnimatedHeartIcon from '@/components/Icons/AnimatedHeartIcon';
 import { LastUpdateTime } from '@/components/ItemMetrics/LastUpdateTime';
 import { PriceChange } from '@/components/ItemMetrics/PriceChange';
-import { Chip } from '@/components/Chip';
+import { Skeleton } from '@/components/Skeleton';
+import WikiImage from '@/components/WikiImage';
 
 import { useFavourites } from '@/hooks/useFavourites';
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard';
@@ -53,8 +47,13 @@ const ItemHeader = memo(function ItemHeader({
   loadingChange: boolean;
 }) {
   const { isFavourite, toggleFavourite } = useFavourites();
+  const isFilled = isFavourite(item.id);
+  const [toggled, setToggled] = useState<{
+    id: number;
+    isFilled: boolean;
+  } | null>(null);
   const { copy } = useCopyToClipboard();
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState(0);
   const copyTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const headerRef = useRef<HTMLDivElement>(null);
   const expandedHeight = useRef(0);
@@ -166,25 +165,29 @@ const ItemHeader = memo(function ItemHeader({
   }, [isScrolled, loadingChange, priceChangeSummary, range]);
 
   const handleFavourite = useCallback(() => {
+    setToggled({ id: item.id, isFilled: !isFilled });
     toggleFavourite(item.id);
-  }, [item.id, toggleFavourite]);
+  }, [isFilled, item.id, toggleFavourite]);
 
-  const handleCopy = useCallback(() => {
+  const handleCopy = useCallback(async () => {
     const theme = window.matchMedia('(prefers-color-scheme: light)').matches
       ? 'light'
       : 'dark';
 
-    copy(
+    const isCopied = await copy(
       `${window.location.origin}/item/${item.id}?range=${encodeURIComponent(range)}&theme=${theme}`,
+      'Copied link',
     );
 
-    setCopied(true);
+    if (!isCopied) return;
+
+    setCopied((count) => count + 1);
 
     if (copyTimeoutRef.current) {
       clearTimeout(copyTimeoutRef.current);
     }
     copyTimeoutRef.current = setTimeout(() => {
-      setCopied(false);
+      setCopied(0);
       copyTimeoutRef.current = null;
     }, 2000);
   }, [copy, item.id, range]);
@@ -211,19 +214,19 @@ const ItemHeader = memo(function ItemHeader({
             alt={item.name}
           />
           <span>{item.name}</span>
-          <motion.button
+          <button
             type='button'
             aria-label='Add favourite'
             onClick={handleFavourite}
             className={styles.favouriteMotionButton}
-            whileTap={{ scale: 0.95 }}
           >
-            {isFavourite(item.id) ? (
-              <Heart className={styles.favoriteFill} />
-            ) : (
-              <Heart />
-            )}
-          </motion.button>
+            <AnimatedHeartIcon
+              isFilled={isFilled}
+              isAnimated={
+                toggled?.id === item.id && toggled.isFilled === isFilled
+              }
+            />
+          </button>
         </div>
         <div
           ref={summaryRef}
@@ -275,37 +278,44 @@ const ItemHeader = memo(function ItemHeader({
           <LastUpdateTime timestamp={latestTrade} />
         </span>
         <div className={styles.subheader}>
-          <span className={styles.itemId}>Item ID: {item.id}</span>
+          <button
+            type='button'
+            title='Copy item ID'
+            onClick={() => copy(String(item.id), 'Copied item ID')}
+            className={styles.itemId}
+          >
+            Item ID: <span>{item.id}</span>
+          </button>
           <div className={styles.links}>
-            <motion.a
+            <a
               href={`https://oldschool.runescape.wiki/w/Special:Lookup?type=item&id=${item.id}`}
               target='_blank'
               rel='noreferrer noopener'
               aria-label='To wiki'
               className={styles.motionButton}
-              whileTap={{ scale: 0.95 }}
             >
               <OSRSWikiLogo className={styles.wikiIcon} />
-            </motion.a>
-            <motion.a
+            </a>
+            <a
               href={`https://secure.runescape.com/m=itemdb_oldschool/viewitem?obj=${item.id}`}
               target='_blank'
               rel='noreferrer noopener'
               aria-label='To official grand exchange'
               className={styles.motionButton}
-              whileTap={{ scale: 0.95 }}
             >
               <OSRS className={styles.osrsIcon} />
-            </motion.a>
-            <motion.button
+            </a>
+            <button
               type='button'
               aria-label='Copy to clipboard'
               onClick={handleCopy}
               className={styles.motionButton}
-              whileTap={{ scale: 0.95 }}
             >
-              {copied ? <CopyCheck /> : <Copy />}
-            </motion.button>
+              <AnimatedCopyIcon
+                key={copied}
+                isCopied={copied > 0}
+              />
+            </button>
           </div>
         </div>
       </div>

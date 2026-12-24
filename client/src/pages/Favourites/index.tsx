@@ -1,19 +1,18 @@
 import styles from './Favourites.module.css';
 
 import { useMemo, useRef } from 'react';
-import { Download, FileWarning, Plus, Upload } from 'lucide-react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { toast } from 'sonner';
 
 import { getFavouriteColumns } from './columns';
 import { throwAway } from './throwAway';
-
-import AnimatedBreakingHeartIcon from '@/components/AnimatedBreakingHeartIcon';
-import AnimatedTrashIcon from '@/components/AnimatedTrashIcon';
-import { Table } from '@/components/Table';
+import AnimatedBreakingHeartIcon from '@/components/Icons/AnimatedBreakingHeartIcon';
+import AnimatedTrashIcon from '@/components/Icons/AnimatedTrashIcon';
+import { Download, Upload, Warning } from '@/components/Icons';
 import FloatingActionButton, {
   type IFABAction,
 } from '@/components/FloatingActionButton';
+import { Table } from '@/components/Table';
 
 import {
   getAllFavourites,
@@ -62,7 +61,7 @@ const Favourites = () => {
     } else {
       toast.error('No favourites to export', {
         id: 'no-favourites-export-toast',
-        icon: <FileWarning />,
+        icon: <Warning />,
         duration: 1500,
       });
     }
@@ -99,7 +98,7 @@ const Favourites = () => {
       } catch {
         toast.error('Invalid file format', {
           id: 'invalid-favourites-file-toast',
-          icon: <FileWarning />,
+          icon: <Warning />,
           duration: 1500,
         });
       }
@@ -125,6 +124,7 @@ const Favourites = () => {
       table.current?.getAnimations().forEach((a) => a.cancel());
       toast.error("Couldn't clear favourites", {
         id: 'clear-favourites-toast',
+        icon: <Warning />,
         duration: 1500,
       });
     }
@@ -190,7 +190,6 @@ const Favourites = () => {
         >
           <FloatingActionButton
             actions={actions}
-            icon={<Plus />}
             label='Open menu'
             closeLabel='Close menu'
           />

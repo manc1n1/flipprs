@@ -114,9 +114,8 @@
 }
 
 .shortcutIcon {
-  width: 0.74em;
-  height: 0.74em;
-  stroke-width: 2.25;
+  width: 0.75rem;
+  height: 0.75rem;
   translate: 0 -0.06em;
 }
 

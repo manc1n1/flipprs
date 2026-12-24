@@ -1,10 +1,8 @@
 import styles from './Favourites.module.css';
 
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { HeartMinus } from 'lucide-react';
+import { HeartMinus } from '@/components/Icons';
 
-import type { IColumn } from '@/components/Table';
 import WikiImage from '@/components/WikiImage';
 import { PriceChange } from '@/components/ItemMetrics/PriceChange';
 import { LastUpdateTime } from '@/components/ItemMetrics/LastUpdateTime';
@@ -17,6 +15,7 @@ import { PotentialProfit } from '@/components/ItemMetrics/PotentialProfit';
 import { getItemMetrics } from '@/utils/metrics';
 import { formatCompactNumber } from '@/utils/formatters';
 
+import type { IColumn } from '@/components/Table/types';
 import type { TItem } from '@/types/item';
 
 const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -154,15 +153,14 @@ export const getFavouriteColumns = (
     width: '4.5rem',
     skeleton: { width: '1.5rem', height: '1.5rem', borderRadius: '50%' },
     render: (item) => (
-      <motion.button
+      <button
         type='button'
         aria-label={`Remove ${item.name} from favourites`}
         onClick={() => void toggleFavourite(item.id)}
         className={`${styles.motionButton} ${styles.removeButton}`}
-        whileTap={{ scale: 0.95 }}
       >
         <HeartMinus />
-      </motion.button>
+      </button>
     ),
   },
 ];

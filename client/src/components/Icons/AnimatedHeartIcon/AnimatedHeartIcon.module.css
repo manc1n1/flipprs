@@ -1,0 +1,123 @@
+.heart {
+  --row: 0.04s;
+  --break: 0.4s;
+  overflow: visible;
+}
+
+.filled,
+.left,
+.right {
+  color: var(--red-dark);
+}
+
+.left,
+.right {
+  fill: currentColor;
+}
+
+.left {
+  --side: -1;
+}
+
+.right {
+  --side: 1;
+}
+
+.fill,
+.spark,
+.left,
+.right {
+  opacity: 0;
+}
+
+.filled .fill {
+  opacity: 1;
+}
+
+@media (prefers-color-scheme: light) {
+  .filled,
+  .left,
+  .right {
+    color: var(--red-light);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .animated .outline {
+    animation: appear var(--break) step-end;
+  }
+
+  .animated :is(.left, .right) {
+    animation: break var(--break) step-end;
+  }
+
+  .animated.filled {
+    animation: pop 0.3s calc(6 * var(--row)) ease-out;
+  }
+
+  .animated.filled .outline {
+    animation: none;
+  }
+
+  .animated.filled .fill {
+    transition: opacity 0s calc(var(--step) * var(--row));
+  }
+
+  .spark {
+    animation: spark 0.3s calc(7 * var(--row)) step-end;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes break {
+  0% {
+    opacity: 1;
+  }
+
+  20% {
+    opacity: 1;
+    transform: translateX(calc(var(--side) * 1px));
+  }
+
+  40% {
+    opacity: 1;
+    transform: translateX(calc(var(--side) * 2px));
+  }
+
+  65% {
+    opacity: 1;
+    transform: translate(calc(var(--side) * 3px), 1px);
+  }
+
+  85% {
+    opacity: 1;
+    transform: translate(calc(var(--side) * 3px), 3px);
+  }
+}
+
+@keyframes pop {
+  40% {
+    transform: scale(1.25);
+  }
+}
+
+@keyframes spark {
+  0% {
+    opacity: 1;
+  }
+
+  35% {
+    opacity: 1;
+    transform: translate(calc(var(--x) / 2), calc(var(--y) / 2));
+  }
+
+  70% {
+    opacity: 1;
+    transform: translate(var(--x), var(--y));
+  }
+}

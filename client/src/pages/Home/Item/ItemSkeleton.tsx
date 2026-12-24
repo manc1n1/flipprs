@@ -48,7 +48,7 @@ function HeaderSkeleton() {
             height='1rem'
           />
           <Skeleton
-            width='9.25rem'
+            width='9.5rem'
             height='var(--control-size)'
           />
         </div>

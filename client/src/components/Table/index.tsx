@@ -2,17 +2,14 @@ import styles from './Table.module.css';
 
 import { useRef, type Key, type ReactNode, type Ref } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { ChevronDown, ChevronsUpDown, ChevronUp } from 'lucide-react';
-
-import { LoadingStatus, Skeleton } from '@/components/Skeleton';
 
 import { RowHighlight } from './RowHighlight';
 import { useScrollHandover } from './useScrollHandover';
 import { useSortedRows } from './useSortedRows';
+import { ChevronDown, ChevronsUpDown, ChevronUp } from '@/components/Icons';
+import { LoadingStatus, Skeleton } from '@/components/Skeleton';
 
 import type { IColumn } from './types';
-
-export type { IColumn } from './types';
 
 const SORT_ICONS = {
   none: ChevronsUpDown,

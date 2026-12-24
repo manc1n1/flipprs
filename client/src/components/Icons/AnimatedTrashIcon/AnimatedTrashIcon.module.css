@@ -3,7 +3,7 @@
 }
 
 .lid {
-  transform-origin: 3px 6px;
+  transform-origin: 2px 8px;
   transform: translateY(calc(var(--hold, 0) * -1px))
     rotate(calc(var(--hold, 0) * -28deg));
 }

@@ -1,0 +1,48 @@
+.copied {
+  color: var(--green-dark);
+}
+
+.copied .page {
+  animation: copy 0.4s step-end;
+}
+
+.tick {
+  animation: tick 0.06s calc(0.4s + var(--step) * 0.06s) step-end backwards;
+}
+
+@keyframes copy {
+  0% {
+    transform: translate(-2px, -2px);
+  }
+
+  20% {
+    transform: translate(-4px, -4px);
+  }
+
+  60% {
+    transform: translate(-2px, -2px);
+  }
+
+  80% {
+    transform: none;
+  }
+}
+
+@keyframes tick {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-color-scheme: light) {
+  .copied {
+    color: var(--green-light);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .copied .page,
+  .tick {
+    animation: none;
+  }
+}

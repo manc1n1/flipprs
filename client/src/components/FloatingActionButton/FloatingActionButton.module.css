@@ -29,10 +29,6 @@
   --main-color: var(--danger);
 }
 
-.icon {
-  display: flex;
-}
-
 .action {
   display: flex;
 }
@@ -46,7 +42,7 @@
   white-space: nowrap;
 }
 
-.container :global(.lucide) {
+.container button svg {
   width: 1.75rem;
   height: 1.75rem;
 }

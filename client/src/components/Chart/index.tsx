@@ -1,7 +1,6 @@
 import styles from './Chart.module.css';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CircleAlert } from 'lucide-react';
 import {
   AreaData,
   AreaSeries,
@@ -32,6 +31,7 @@ import {
 import { OVERHANG, placeTooltip, type Side } from './placeTooltip';
 
 import Glass from '@/components/Glass';
+import { Warning } from '@/components/Icons';
 import { startGlass, type PaintGlass } from '@/components/Glass/refract';
 
 import { browserLocale } from '@/utils/formatters';
@@ -856,7 +856,7 @@ export const Chart = ({
           scale: { type: 'tween', duration: 0.35, ease: 'easeOut' },
         }}
       >
-        <CircleAlert size={20} />
+        <Warning size={20} />
         No data for this time period
       </motion.div>
     );
